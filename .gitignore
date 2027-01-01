@@ -19,3 +19,4 @@ frontend/openapi.json
 test-results/
 playwright-report/
 .dev.vars
+.neon

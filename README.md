@@ -5,8 +5,11 @@ PostgreSQL e React.
 
 ![CI](https://github.com/ry4nteixeira-dotcom/StockPulse/actions/workflows/ci.yml/badge.svg)
 
-> **Situação:** MVP completo, ainda não publicado. O roteiro está em
-> [docs/publicacao.md](docs/publicacao.md).
+**Demonstração:** <https://stockpulse.ry4nteixeira.workers.dev>
+
+Entre com uma das contas mostradas na tela de login. A API está num plano gratuito e
+dorme quando fica sem uso, então o primeiro acesso pode levar cerca de um minuto. O
+roteiro de publicação está em [docs/publicacao.md](docs/publicacao.md).
 
 *English summary at the [end of this page](#english-summary).*
 
