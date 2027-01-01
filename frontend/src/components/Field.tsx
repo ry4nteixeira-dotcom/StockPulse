@@ -1,6 +1,12 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react'
 
-const CONTROL = 'mt-1 w-full rounded border border-ink/45 bg-sheet px-3 py-2'
+const CONTROL = 'mt-1 min-h-11 w-full rounded border border-ink/55 bg-sheet px-3 py-2'
 
 interface Labelled {
   label: string
@@ -51,6 +57,25 @@ export function SelectField({
         aria-describedby={hint ? `${id}-hint` : undefined}
         className={CONTROL}
         {...select}
+      />
+    </Wrapper>
+  )
+}
+
+export function TextAreaField({
+  label,
+  hint,
+  ...area
+}: Labelled & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const id = useId()
+  return (
+    <Wrapper id={id} label={label} hint={hint}>
+      <textarea
+        id={id}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={CONTROL}
+        rows={3}
+        {...area}
       />
     </Wrapper>
   )

@@ -1,7 +1,7 @@
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { ErrorNotice } from '../../components/Feedback'
-import { Field, SelectField } from '../../components/Field'
+import { Field, SelectField, TextAreaField } from '../../components/Field'
 import { formValues } from '../../lib/form'
 import { parseMoney, toMoneyInput } from '../../lib/money'
 import {
@@ -84,10 +84,9 @@ export function ProductDialog({ product, onClose, onDone }: ProductDialogProps) 
               placeholder="0,00"
             />
           </div>
-          <Field
+          <TextAreaField
             label="Descrição (opcional)"
             name="description"
-            required={false}
             maxLength={500}
             defaultValue={product?.description}
           />

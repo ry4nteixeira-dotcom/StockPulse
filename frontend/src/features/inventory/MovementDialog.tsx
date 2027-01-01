@@ -71,7 +71,7 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
           <legend className="font-medium">Tipo</legend>
           <div className="mt-1 flex flex-wrap gap-4">
             {types.map((option) => (
-              <label key={option} className="flex items-center gap-2">
+              <label key={option} className="flex min-h-11 items-center gap-2">
                 <input
                   type="radio"
                   name="type"
@@ -96,7 +96,7 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
           step={1}
           value={quantity}
           onChange={(event) => setQuantity(event.target.value)}
-          autoFocus
+          data-autofocus
         />
         <div aria-live="polite" className="bg-floor p-3">
           <p>

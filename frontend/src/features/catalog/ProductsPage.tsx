@@ -13,6 +13,10 @@ import { useCategories, useProducts, type Product } from './api'
 import { CategoriesDialog } from './CategoriesDialog'
 import { ProductDialog } from './ProductDialog'
 
+const COLUMNS =
+  'grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 ' +
+  'md:grid-cols-[minmax(0,1fr)_8rem_4rem_13rem]'
+
 export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
   // Os filtros ficam na URL: voltar de um produto mantém a mesma lista.
   const [params, setParams] = useSearchParams()
@@ -115,38 +119,40 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
       )}
       {products.data && products.data.items.length > 0 && (
         <>
-          <table className="w-full bg-sheet text-left">
-            <thead>
-              <tr className="border-b-2 border-ink/25 text-sm">
-                <th className="px-3 py-2 font-medium sm:px-4">Produto</th>
-                <th className="hidden px-4 py-2 font-medium sm:table-cell">SKU</th>
-                <th className="px-3 py-2 text-right font-medium sm:px-4">Saldo</th>
-                <th className="w-32 px-3 py-2 font-medium sm:w-64 sm:px-4">Situação</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink/15">
+          <div>
+            <div
+              aria-hidden
+              className={`${COLUMNS} hidden border-b-2 border-ink/25 bg-sheet py-2 text-sm font-medium md:grid`}
+            >
+              <span>Produto</span>
+              <span>SKU</span>
+              <span className="text-right">Saldo</span>
+              <span>Situação</span>
+            </div>
+            <ul className="divide-y divide-ink/15 bg-sheet">
               {products.data.items.map((product) => (
-                <tr key={product.id}>
-                  <td className="px-3 py-3 sm:px-4">
+                <li key={product.id} className={`${COLUMNS} grid py-3`}>
+                  <div className="min-w-0">
                     <Link
-                      className="font-medium text-structure underline"
+                      className="inline-block py-0.5 font-medium break-words text-structure underline"
                       to={`/produtos/${product.id}`}
                     >
                       {product.name}
                     </Link>
-                    <p className="text-sm text-ink/75">
-                      <span className="sm:hidden">{product.sku} </span>
+                    <p className="text-sm break-words text-ink/75">
+                      <span className="block md:hidden">{product.sku}</span>
                       {product.category_name}
                       {!product.is_active && <span className="block">Desativado</span>}
                     </p>
-                  </td>
-                  <td className="hidden px-4 py-3 tabular-nums sm:table-cell">{product.sku}</td>
-                  <td className="condensed px-3 py-3 text-right text-2xl font-semibold tabular-nums sm:px-4">
+                  </div>
+                  <p className="hidden break-words tabular-nums md:block">{product.sku}</p>
+                  <p className="condensed text-right text-3xl font-semibold tabular-nums">
                     {product.current_stock}
-                  </td>
-                  <td className="px-3 py-3 sm:px-4">
+                    <span className="sr-only"> em estoque</span>
+                  </p>
+                  <div className="col-span-2 md:col-span-1">
                     <StockRuler current={product.current_stock} minimum={product.min_stock} />
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-sm">
+                    <div className="mt-1 flex items-center justify-between gap-2 text-sm">
                       <StockLabel current={product.current_stock} minimum={product.min_stock} />
                       {product.is_active && (
                         <Button
@@ -160,11 +166,11 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
                         </Button>
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          </div>
           <Pagination
             page={filters.page}
             pageSize={products.data.page_size}

@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
 
+import { Page } from '../components/Page'
+
 export function HomePage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="condensed text-4xl font-semibold">Seu estoque</h1>
-      <p className="mt-2">
+    <Page title="Seu estoque">
+      <p className="max-w-prose">
         Cadastre itens e registre entradas e saídas em{' '}
         <Link className="font-medium text-structure underline" to="/produtos">
           Produtos
@@ -15,6 +16,6 @@ export function HomePage() {
         </Link>
         .
       </p>
-    </main>
+    </Page>
   )
 }

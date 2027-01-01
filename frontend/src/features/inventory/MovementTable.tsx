@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { formatDateTime } from '../../lib/date'
 import type { Movement } from './api'
 
-const NUMBER = 'px-2 py-2 text-right align-top tabular-nums sm:px-4'
+const NUMBER = 'px-1.5 py-2 text-right align-top tabular-nums sm:px-4'
 const WIDE = 'hidden px-4 py-2 align-top md:table-cell'
 
 /** Ficha de estoque: entrada, saída e saldo em colunas, do mais recente ao mais antigo. */
@@ -15,7 +15,10 @@ export function MovementTable({
   showProduct?: boolean
 }) {
   const product = (movement: Movement) => (
-    <Link className="text-structure underline" to={`/produtos/${movement.product_id}`}>
+    <Link
+      className="inline-block py-1.5 text-structure underline"
+      to={`/produtos/${movement.product_id}`}
+    >
       {movement.product_name}
     </Link>
   )
@@ -45,16 +48,22 @@ export function MovementTable({
         {items.map((movement) => (
           <tr key={movement.id}>
             <td className="px-3 py-2 align-top sm:px-4">
-              <span className="tabular-nums">{formatDateTime(movement.created_at)}</span>
+              <span className="tabular-nums sm:whitespace-nowrap">{formatDateTime(movement.created_at)}</span>
               <div className="text-sm md:hidden">
                 {showProduct && <p>{product(movement)}</p>}
                 <p>{movement.user_name}</p>
                 <p className="text-ink/75">{note(movement)}</p>
               </div>
             </td>
-            {showProduct && <td className={WIDE}>{product(movement)}</td>}
+            {showProduct && (
+              <td className={WIDE}>
+                <div className="min-w-48">{product(movement)}</div>
+              </td>
+            )}
             <td className={WIDE}>{movement.user_name}</td>
-            <td className={`${WIDE} max-w-xs`}>{note(movement)}</td>
+            <td className={WIDE}>
+              <div className="min-w-40">{note(movement)}</div>
+            </td>
             <td className={NUMBER}>{movement.quantity_delta > 0 && movement.quantity_delta}</td>
             <td className={NUMBER}>{movement.quantity_delta < 0 && -movement.quantity_delta}</td>
             <td className={`${NUMBER} condensed text-xl font-semibold`}>{movement.stock_after}</td>

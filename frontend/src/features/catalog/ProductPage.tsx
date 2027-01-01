@@ -18,7 +18,7 @@ export function ProductPage({ isAdmin }: { isAdmin: boolean }) {
   return (
     <>
       <nav className="mx-auto max-w-5xl px-4 pt-4 sm:px-6">
-        <Link className="font-medium text-structure underline" to="/produtos">
+        <Link className="inline-block py-2.5 font-medium text-structure underline" to="/produtos">
           Voltar para produtos
         </Link>
       </nav>

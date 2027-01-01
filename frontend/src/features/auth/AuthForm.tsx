@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Button } from '../../components/Button'
 import { ErrorNotice } from '../../components/Feedback'
 import { formValues } from '../../lib/form'
+import { useTitle } from '../../lib/useTitle'
 
 interface AuthFormProps {
   title: string
@@ -16,6 +17,7 @@ interface AuthFormProps {
 }
 
 export function AuthForm(props: AuthFormProps) {
+  useTitle(props.title)
   return (
     <div className="min-h-screen md:grid md:grid-cols-[2fr_3fr]">
       <aside className="bg-ink px-6 py-6 text-sheet md:px-10 md:py-16">

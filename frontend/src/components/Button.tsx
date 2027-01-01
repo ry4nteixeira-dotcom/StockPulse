@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react'
 
 const VARIANTS = {
   primary: 'bg-structure px-4 py-2 font-medium text-sheet',
-  secondary: 'border border-ink/45 bg-sheet px-4 py-2 font-medium',
+  secondary: 'border border-ink/55 bg-sheet px-4 py-2 font-medium',
   quiet: 'px-2 py-1 font-medium text-structure underline',
 }
 
@@ -14,7 +14,7 @@ export function Button({ variant = 'primary', className = '', ...props }: Button
   return (
     <button
       type="button"
-      className={`rounded disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+      className={`min-h-11 rounded disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   )

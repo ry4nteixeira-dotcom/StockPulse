@@ -36,7 +36,7 @@ export function UsersPage({ currentUserId }: { currentUserId: string }) {
             {users.data.items.map((user) => (
               <li
                 key={user.id}
-                className="grid gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[1fr_10rem_auto] sm:items-center"
+                className="grid gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_9rem_15rem] sm:items-center"
               >
                 <div className="min-w-0">
                   <p className="font-medium">

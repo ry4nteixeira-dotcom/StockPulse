@@ -16,8 +16,15 @@ export function Dialog(props: DialogProps) {
 
   useEffect(() => {
     const dialog = ref.current
+    const opener = document.activeElement
     dialog?.showModal()
-    return () => dialog?.close()
+    // O React não repassa `autofocus` ao <dialog>; o campo é marcado com data-autofocus.
+    dialog?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    return () => {
+      dialog?.close()
+      // O elemento já saiu da página quando o navegador tentaria devolver o foco sozinho.
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
   }, [])
 
   return (
@@ -36,7 +43,7 @@ export function Dialog(props: DialogProps) {
         <h2 id={titleId} className="condensed text-2xl font-semibold">
           {props.title}
         </h2>
-        <button type="button" onClick={props.onClose} aria-label="Fechar" className="p-1">
+        <button type="button" onClick={props.onClose} aria-label="Fechar" className="grid size-11 shrink-0 place-items-center">
           <X aria-hidden size={20} />
         </button>
       </div>
