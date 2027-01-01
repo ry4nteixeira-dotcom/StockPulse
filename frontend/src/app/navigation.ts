@@ -4,7 +4,13 @@ export function navigationFor(role: string) {
     { to: '/', label: 'Início' },
     { to: '/produtos', label: 'Produtos' },
     { to: '/movimentacoes', label: 'Movimentações', short: 'Histórico' },
-    ...(role === 'admin' ? [{ to: '/usuarios', label: 'Usuários' }] : []),
+    { to: '/relatorios', label: 'Relatórios' },
+    ...(role === 'admin'
+      ? [
+          { to: '/usuarios', label: 'Usuários' },
+          { to: '/auditoria', label: 'Auditoria' },
+        ]
+      : []),
     { to: '/conta', label: 'Minha conta', short: 'Conta' },
   ]
 }

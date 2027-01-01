@@ -9,9 +9,11 @@ from app.core.config import Settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware, TrustedOriginMiddleware
+from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.catalog.router import categories_router, products_router
 from app.modules.inventory.router import router as movements_router
+from app.modules.reports.router import router as reports_router
 from app.modules.users.router import router as users_router
 
 health_router = APIRouter(tags=["health"])
@@ -65,4 +67,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(categories_router, prefix="/api/v1")
     app.include_router(products_router, prefix="/api/v1")
     app.include_router(movements_router, prefix="/api/v1")
+    app.include_router(reports_router, prefix="/api/v1")
+    app.include_router(audit_router, prefix="/api/v1")
     return app

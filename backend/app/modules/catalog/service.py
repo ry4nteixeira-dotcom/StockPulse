@@ -81,7 +81,7 @@ def list_products(
     page: int,
     page_size: int,
 ) -> tuple[list[ProductOut], int]:
-    statement = _products(auth)
+    statement = product_query(auth)
     if search:
         statement = statement.where(
             or_(
@@ -95,16 +95,16 @@ def list_products(
         statement = statement.where(Product.is_active == (status == "active"))
     statement = statement.order_by(func.lower(Product.name), Product.id)
     rows = db.execute(page_of(statement, page, page_size))
-    items = [_out(product, category_name) for product, category_name in rows]
+    items = [product_out(product, category_name) for product, category_name in rows]
     return items, count_rows(db, statement)
 
 
 def get_product(db: Session, auth: AuthContext, product_id: uuid.UUID) -> ProductOut:
-    row = db.execute(_products(auth).where(Product.id == product_id)).one_or_none()
+    row = db.execute(product_query(auth).where(Product.id == product_id)).one_or_none()
     if row is None:
         raise not_found()
     product, category_name = row
-    return _out(product, category_name)
+    return product_out(product, category_name)
 
 
 def create_product(db: Session, auth: AuthContext, data: ProductCreateIn) -> ProductOut:
@@ -181,7 +181,7 @@ def lock_product(db: Session, auth: AuthContext, product_id: uuid.UUID) -> Produ
     return product
 
 
-def _products(auth: AuthContext) -> Select[Product, str]:
+def product_query(auth: AuthContext) -> Select[Product, str]:
     return (
         select(Product, Category.name)
         .outerjoin(Category, Category.id == Product.category_id)
@@ -189,7 +189,7 @@ def _products(auth: AuthContext) -> Select[Product, str]:
     )
 
 
-def _out(product: Product, category_name: str | None) -> ProductOut:
+def product_out(product: Product, category_name: str | None) -> ProductOut:
     fields = {
         name: getattr(product, name) for name in ProductOut.model_fields if name != "category_name"
     }

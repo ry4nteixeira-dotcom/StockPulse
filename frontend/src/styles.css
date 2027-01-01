@@ -33,3 +33,9 @@ body {
     transition: width 400ms ease-out;
   }
 }
+
+/* Entradas e saídas no gráfico: par validado para daltonismo e contraste. */
+@theme {
+  --color-flow-in: #1d4e9e;
+  --color-flow-out: #00897b;
+}

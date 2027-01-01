@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { ServerUnavailable } from '../components/ServerUnavailable'
+import { AuditPage } from '../features/audit/AuditPage'
 import { AccountPage } from '../features/auth/AccountPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
@@ -8,8 +9,9 @@ import { useSession } from '../features/auth/session'
 import { ProductPage } from '../features/catalog/ProductPage'
 import { ProductsPage } from '../features/catalog/ProductsPage'
 import { MovementsPage } from '../features/inventory/MovementsPage'
+import { DashboardPage } from '../features/reports/DashboardPage'
+import { ReportsPage } from '../features/reports/ReportsPage'
 import { UsersPage } from '../features/users/UsersPage'
-import { HomePage } from './HomePage'
 import { Layout } from './Layout'
 
 export function App() {
@@ -28,10 +30,12 @@ export function App() {
       <Routes>
         {me ? (
           <Route element={<Layout me={me} />}>
-            <Route index element={<HomePage />} />
+            <Route index element={<DashboardPage isAdmin={me.user.role === 'admin'} />} />
             <Route path="produtos" element={<ProductsPage isAdmin={me.user.role === 'admin'} />} />
             <Route path="produtos/:id" element={<ProductPage isAdmin={me.user.role === 'admin'} />} />
             <Route path="movimentacoes" element={<MovementsPage />} />
+            <Route path="relatorios" element={<ReportsPage />} />
+            {me.user.role === 'admin' && <Route path="auditoria" element={<AuditPage />} />}
             <Route path="conta" element={<AccountPage me={me} />} />
             {me.user.role === 'admin' && (
               <Route path="usuarios" element={<UsersPage currentUserId={me.user.id} />} />

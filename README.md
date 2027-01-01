@@ -3,9 +3,8 @@
 Gestão de estoque para pequenos negócios. Projeto de portfólio com FastAPI,
 PostgreSQL e React.
 
-> **Situação:** em construção. Concluídas as fases 0 a 4 (autenticação, usuários,
-> catálogo e movimentações). Faltam dashboard, relatórios, tela de auditoria, dados
-> de demonstração e publicação. O plano está em
+> **Situação:** em construção. Concluídas as fases 0 a 5. Faltam dados de
+> demonstração, limpeza automática e publicação. O plano está em
 > [docs/documento-mestre.md](docs/documento-mestre.md).
 
 ## O que já funciona
@@ -14,7 +13,9 @@ PostgreSQL e React.
 - Administradores gerenciam a equipe; operadores consultam e registram entradas e saídas.
 - Produtos com SKU único por empresa, categorias, busca, filtros e aviso de reposição.
 - Entrada, saída e ajuste por contagem, sem saldo negativo, com ficha de estoque.
-- Auditoria gravada na mesma transação de cada alteração.
+- Auditoria gravada na mesma transação de cada alteração, com tela de consulta.
+- Painel com itens a repor e entradas e saídas dos últimos 30 dias; relatórios por
+  período e produto.
 
 ## Decisões que os testes verificam
 

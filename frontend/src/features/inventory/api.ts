@@ -17,6 +17,8 @@ export const TYPE_LABELS: Record<MovementType, string> = {
 export interface MovementFilters {
   product_id?: string
   type?: string
+  date_from?: string
+  date_to?: string
   page: number
 }
 

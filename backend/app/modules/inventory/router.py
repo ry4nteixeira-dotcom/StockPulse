@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query
 
 from app.core.database import Db
 from app.core.pagination import Page, PageNumber, PageSize
+from app.core.periods import PeriodFilter
 from app.modules.auth.dependencies import AdminAuth, CurrentAuth
 from app.modules.inventory import service
 from app.modules.inventory.schemas import AdjustmentIn, MovementIn, MovementOut, MovementType
@@ -16,6 +17,7 @@ router = APIRouter(prefix="/movements", tags=["movements"])
 def list_movements(
     auth: CurrentAuth,
     db: Db,
+    period: PeriodFilter,
     product_id: uuid.UUID | None = None,
     movement_type: Annotated[MovementType | None, Query(alias="type")] = None,
     page: PageNumber = 1,
@@ -26,6 +28,7 @@ def list_movements(
         auth,
         product_id=product_id,
         movement_type=movement_type,
+        period=period,
         page=page,
         page_size=page_size,
     )

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.pagination import count_rows, page_of
+from app.core.periods import Period
 from app.modules.audit import service as audit
 from app.modules.auth.service import AuthContext
 from app.modules.catalog.models import Product
@@ -56,10 +57,11 @@ def list_movements(
     *,
     product_id: uuid.UUID | None,
     movement_type: MovementType | None,
+    period: Period,
     page: int,
     page_size: int,
 ) -> tuple[list[MovementOut], int]:
-    statement = _movements(auth)
+    statement = _movements(auth).where(*period.conditions(StockMovement.created_at))
     if product_id:
         statement = statement.where(StockMovement.product_id == product_id)
     if movement_type:
