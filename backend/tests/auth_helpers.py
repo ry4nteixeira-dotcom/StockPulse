@@ -3,8 +3,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
-from tests.conftest import ORIGIN
-
+ORIGIN = "https://testserver"
 PASSWORD = "correct-horse-battery"
 
 

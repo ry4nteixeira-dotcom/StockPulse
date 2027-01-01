@@ -36,6 +36,15 @@ class AppError(Exception):
         self.message = message
 
 
+def not_found() -> AppError:
+    """Também para recurso de outra empresa: a resposta não revela que ele existe."""
+    return AppError(404, "not_found", "Recurso não encontrado.")
+
+
+def forbidden() -> AppError:
+    return AppError(403, "forbidden", "Seu perfil não permite esta ação.")
+
+
 async def _handle_app_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)  # noqa: S101
     return error_response(exc.status, exc.code, exc.message)

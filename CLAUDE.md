@@ -36,8 +36,8 @@ repositórios genéricos, Three.js e GSAP.
 ## Fases
 
 0. Fundação (concluída)
-1. Autenticação e auditoria base
-2. Usuários e RBAC
+1. Autenticação e auditoria base (concluída)
+2. Usuários e RBAC (concluída)
 3. Catálogo
 4. Movimentações
 5. Alertas, dashboard, relatórios, tela de auditoria

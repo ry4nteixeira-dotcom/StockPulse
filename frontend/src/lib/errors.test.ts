@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ApiError } from '../../lib/http'
+import { ApiError } from './http'
 import { describeError } from './errors'
 
 describe('describeError', () => {

@@ -10,6 +10,7 @@ from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware, TrustedOriginMiddleware
 from app.modules.auth.router import router as auth_router
+from app.modules.users.router import router as users_router
 
 health_router = APIRouter(tags=["health"])
 
@@ -58,4 +59,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
     app.include_router(health_router, prefix="/api/v1")
     app.include_router(auth_router, prefix="/api/v1")
+    app.include_router(users_router, prefix="/api/v1")
     return app

@@ -1,9 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { ServerUnavailable } from '../components/ServerUnavailable'
+import { AccountPage } from '../features/auth/AccountPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useSession } from '../features/auth/session'
+import { UsersPage } from '../features/users/UsersPage'
 import { HomePage } from './HomePage'
 import { Layout } from './Layout'
 
@@ -24,6 +26,10 @@ export function App() {
         {me ? (
           <Route element={<Layout me={me} />}>
             <Route index element={<HomePage />} />
+            <Route path="conta" element={<AccountPage me={me} />} />
+            {me.user.role === 'admin' && (
+              <Route path="usuarios" element={<UsersPage currentUserId={me.user.id} />} />
+            )}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         ) : (

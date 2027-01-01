@@ -1,8 +1,9 @@
 import logging
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import Engine, func, select
+from sqlalchemy import Engine, delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -13,7 +14,7 @@ from app.core.security import hash_password, new_token, sha256, verify_password
 from app.modules.audit import service as audit
 from app.modules.auth import throttle
 from app.modules.auth.models import AuthSession
-from app.modules.auth.schemas import LoginIn, RegisterIn
+from app.modules.auth.schemas import ChangePasswordIn, LoginIn, RegisterIn
 from app.modules.users.models import ADMIN, Company, User
 
 logger = logging.getLogger("stockpulse.auth")
@@ -47,6 +48,45 @@ def _start_session(db: Session, user: User) -> str:
         )
     )
     return token
+
+
+def end_sessions(db: Session, user_id: uuid.UUID) -> None:
+    db.execute(delete(AuthSession).where(AuthSession.user_id == user_id))
+
+
+def ensure_not_demo(auth: AuthContext) -> None:
+    # As contas da demonstração são compartilhadas por quem visita o projeto.
+    if auth.company.is_demo:
+        raise AppError(
+            403, "demo_restricted", "Na empresa de demonstração, usuários e senhas não mudam."
+        )
+
+
+def change_password(
+    db: Session,
+    engine: Engine,
+    settings: Settings,
+    auth: AuthContext,
+    data: ChangePasswordIn,
+) -> str:
+    """Troca a senha, encerra todas as sessões e devolve o token de uma nova."""
+    ensure_not_demo(auth)
+    key = f"password:{auth.user.id}"
+    throttle.hit(engine, key, limit=settings.login_attempts_per_account, window=_LOGIN_WINDOW)
+    if not verify_password(auth.user.password_hash, data.current_password):
+        raise AppError(422, "wrong_password", "A senha atual está incorreta.")
+    throttle.clear(engine, key)
+    auth.user.password_hash = hash_password(data.new_password)
+    end_sessions(db, auth.user.id)
+    audit.record(
+        db,
+        company_id=auth.company.id,
+        actor_user_id=auth.user.id,
+        action="auth.password_changed",
+        entity_type="user",
+        entity_id=auth.user.id,
+    )
+    return _start_session(db, auth.user)
 
 
 def register(

@@ -3,8 +3,9 @@ from fastapi import APIRouter, Request, Response
 from app.core.database import Db
 from app.modules.auth import service
 from app.modules.auth.dependencies import CurrentAuth, session_cookie_name
-from app.modules.auth.schemas import CompanyOut, LoginIn, MeOut, RegisterIn, UserOut
+from app.modules.auth.schemas import ChangePasswordIn, CompanyOut, LoginIn, MeOut, RegisterIn
 from app.modules.users.models import Company, User
+from app.modules.users.schemas import UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -53,6 +54,15 @@ def login(data: LoginIn, request: Request, response: Response, db: Db) -> MeOut:
 @router.get("/me", summary="Usuário atual (autenticado)")
 def me(auth: CurrentAuth) -> MeOut:
     return _me(auth.user, auth.company)
+
+
+@router.post("/change-password", status_code=204, summary="Trocar a própria senha (autenticado)")
+def change_password(
+    data: ChangePasswordIn, auth: CurrentAuth, request: Request, response: Response, db: Db
+) -> None:
+    state = request.app.state
+    token = service.change_password(db, state.engine, state.settings, auth, data)
+    _set_cookie(request, response, token)
 
 
 @router.post("/logout", status_code=204, summary="Sair (autenticado)")

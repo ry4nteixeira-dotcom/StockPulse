@@ -11,6 +11,8 @@ from sqlalchemy import Engine, create_engine, text
 
 from app.core.config import Settings
 from app.main import create_app
+from tests.auth_helpers import ORIGIN
+from tests.world import World, build_world
 
 OWNER_URL = os.environ.get(
     "TEST_OWNER_DATABASE_URL",
@@ -22,7 +24,6 @@ APP_URL = os.environ.get(
 )
 
 
-ORIGIN = "https://testserver"
 TABLES = "audit_logs, sessions, auth_throttle, users, companies"
 
 
@@ -77,3 +78,16 @@ def db(migrated_database: None, owner_engine: Engine) -> Engine:
     with owner_engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {TABLES} CASCADE"))
     return owner_engine
+
+
+@pytest.fixture
+def api_app(db: Engine) -> Iterator[FastAPI]:
+    # Limites altos: estes testes criam várias contas a partir do mesmo endereço.
+    app = create_app(make_settings(register_attempts_per_ip=100, login_attempts_per_ip=1000))
+    yield app
+    app.state.engine.dispose()
+
+
+@pytest.fixture
+def world(api_app: FastAPI) -> World:
+    return build_world(api_app)

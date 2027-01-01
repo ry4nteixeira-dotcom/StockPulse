@@ -3,9 +3,9 @@
 Gestão de estoque para pequenos negócios. Projeto de portfólio com FastAPI,
 PostgreSQL e React.
 
-> **Situação:** em construção. Concluídas as fases 0 (fundação) e 1 (cadastro,
-> login, sessão e auditoria). Ainda não há funcionalidades de estoque. O plano está
-> em [docs/documento-mestre.md](docs/documento-mestre.md).
+> **Situação:** em construção. Concluídas as fases 0 (fundação), 1 (cadastro, login,
+> sessão e auditoria) e 2 (usuários e permissões). Ainda não há funcionalidades de
+> estoque. O plano está em [docs/documento-mestre.md](docs/documento-mestre.md).
 
 ## Executar com Docker
 
