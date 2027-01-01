@@ -35,8 +35,8 @@ export function Dialog(props: DialogProps) {
         event.preventDefault()
         props.onClose()
       }}
-      className={`w-full max-w-md bg-sheet p-6 text-ink backdrop:bg-ink/60 ${
-        props.side ? 'my-0 mr-0 ml-auto h-dvh max-h-none' : 'm-auto rounded'
+      className={`w-full max-w-md border border-ink/15 bg-sheet p-6 text-ink backdrop:bg-black/65 backdrop:backdrop-blur-sm ${
+        props.side ? 'my-0 mr-0 ml-auto h-dvh max-h-none' : 'm-auto rounded-2xl'
       }`}
     >
       <div className="flex items-start justify-between gap-4">

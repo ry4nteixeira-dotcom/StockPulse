@@ -17,7 +17,7 @@ export function FlowChart({ days }: { days: Day[] }) {
   )
 
   return (
-    <figure className="bg-sheet p-4">
+    <figure className="panel p-4">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span className="flex gap-4">
           <span className="flex items-center gap-1.5">

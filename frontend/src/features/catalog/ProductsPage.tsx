@@ -109,7 +109,7 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
         <LoadError error={products.error} onRetry={() => void products.refetch()} />
       )}
       {products.data?.items.length === 0 && (
-        <p className="bg-sheet px-4 py-6">
+        <p className="panel px-4 py-6">
           {filtered
             ? 'Nenhum produto com esses filtros.'
             : isAdmin
@@ -122,14 +122,14 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
           <div>
             <div
               aria-hidden
-              className={`${COLUMNS} hidden border-b-2 border-ink/25 bg-sheet py-2 text-sm font-medium md:grid`}
+              className={`${COLUMNS} hidden border-b border-ink/20 py-2 text-sm font-medium md:grid`}
             >
               <span>Produto</span>
               <span>SKU</span>
               <span className="text-right">Saldo</span>
               <span>Situação</span>
             </div>
-            <ul className="divide-y divide-ink/15 bg-sheet">
+            <ul className="divide-y divide-ink/15 panel">
               {products.data.items.map((product) => (
                 <li key={product.id} className={`${COLUMNS} grid py-3`}>
                   <div className="min-w-0">

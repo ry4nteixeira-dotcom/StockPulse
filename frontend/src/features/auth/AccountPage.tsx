@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
+import { ShieldCheck, Users } from 'lucide-react'
 import { useRef } from 'react'
+import { Link } from 'react-router'
 
 import { Button } from '../../components/Button'
 import { ErrorNotice, Success } from '../../components/Feedback'
@@ -22,9 +24,20 @@ export function AccountPage({ me }: { me: Me }) {
       <p>
         {me.user.name}, {me.user.email}
       </p>
+      {/* No celular, as telas de administração são abertas por aqui. */}
+      {me.user.role === 'admin' && (
+        <nav aria-label="Administração" className="panel divide-y divide-ink/10 px-4 md:hidden">
+          <Link className="flex min-h-13 items-center gap-3 font-semibold" to="/usuarios">
+            <Users aria-hidden size={20} /> Usuários
+          </Link>
+          <Link className="flex min-h-13 items-center gap-3 font-semibold" to="/auditoria">
+            <ShieldCheck aria-hidden size={20} /> Auditoria
+          </Link>
+        </nav>
+      )}
       <form
         ref={form}
-        className="max-w-md space-y-4"
+        className="panel max-w-md space-y-4 p-5"
         onSubmit={(event) => change.mutate(formValues(event))}
       >
         <h2 className="condensed text-2xl font-semibold">Trocar a senha</h2>

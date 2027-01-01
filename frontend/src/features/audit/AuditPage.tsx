@@ -66,11 +66,11 @@ export function AuditPage() {
       {logs.isPending && <Loading />}
       {logs.isError && <LoadError error={logs.error} onRetry={() => void logs.refetch()} />}
       {logs.data?.total === 0 && (
-        <p className="bg-sheet px-4 py-6">Nenhum registro com esses filtros.</p>
+        <p className="panel px-4 py-6">Nenhum registro com esses filtros.</p>
       )}
       {logs.data && logs.data.total > 0 && (
         <>
-          <ul className="divide-y divide-ink/15 bg-sheet">
+          <ul className="divide-y divide-ink/15 panel">
             {logs.data.items.map((log) => {
               const product = productOf(log)
               return (

@@ -32,7 +32,7 @@ export function MovementTable({
   )
 
   return (
-    <table className="w-full bg-sheet text-left">
+    <table className="panel w-full text-left">
       <thead>
         <tr className="border-b-2 border-ink/25 text-sm">
           <th className="px-3 py-2 font-medium sm:px-4">Data</th>

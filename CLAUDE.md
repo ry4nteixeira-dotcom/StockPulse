@@ -30,7 +30,7 @@ chave de idempotência, valor em estoque, teste E2E.
 
 **Fora:** compras, fornecedores, vendas, fiscal, IA, múltiplos depósitos, lotes, código
 de barras, quantidades fracionadas, exportação, e-mail, 2FA, login social, tempo real,
-tema escuro, i18n, papéis customizáveis, Redis, filas, microsserviços, JWT, RLS,
+alternância de tema, i18n, papéis customizáveis, Redis, filas, microsserviços, JWT, RLS,
 repositórios genéricos, Three.js e GSAP.
 
 ## Fases
@@ -129,10 +129,18 @@ falha no meio da transação e abuso, não só o caminho feliz.
 
 ## Interface
 
-- Cores: tinta `#16213A`, azul `#1D4E9E` (ações), laranja `#E4601B` (**só** repor),
-  vermelho `#B3202A` (esgotado e erro), piso `#EEF1F5`, ficha `#FFFFFF`.
+Visual "Doca": escuro azul-marinho com vidro fosco (decisão em [docs/adr](docs/adr)).
+
+- Cores (tokens em `frontend/src/styles.css`): fundo `#0A1122`, superfície `#121C33`, texto
+  `#EEF3FF`, ação `#2F66D8`, links `#97B8FF`, laranja `#FF8440` (**só** repor), vermelho
+  `#FF8A91` (esgotado e erro).
+- Painéis com `.panel`; gradiente só no fundo, nas colunas da prateleira e no cartão da frente
+  da pilha. Respeitar `prefers-reduced-transparency` e `prefers-reduced-motion`.
 - Archivo variável; condensada em títulos e saldos; algarismos tabulares em colunas.
-- Elemento marcante: régua de saldo × mínimo. Histórico como ficha de estoque.
-- Sem gradientes, grade de cards, rótulos em caixa alta ou animação decorativa.
+- Elementos marcantes: prateleira no painel, régua de saldo × mínimo, ficha de estoque e a
+  pilha de reposição na landing.
+- No celular, barra inferior com 5 itens; Usuários e Auditoria ficam em Conta.
+- Sem rótulos em caixa alta ou animação decorativa.
+- Landing em `/` para quem não entrou; exemplos dela são identificados como ilustração.
 - Todo fluxo tem carregamento, vazio, erro e sucesso.
 - Utilizável em 360 px e por teclado; estado nunca indicado só por cor.

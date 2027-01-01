@@ -4,12 +4,12 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { ErrorNotice } from '../../components/Feedback'
 import { Field } from '../../components/Field'
-import { StockRuler } from '../../components/StockRuler'
 import { formValues } from '../../lib/form'
 import { ApiError, api } from '../../lib/http'
 import { previewStock, type MovementType } from '../../lib/stock'
 import type { Product } from '../catalog/api'
 import { TYPE_LABELS, useRegisterMovement, type Movement } from './api'
+import { MovementPreview } from './MovementPreview'
 
 const DONE: Record<MovementType, string> = {
   in: 'Entrada registrada',
@@ -98,23 +98,7 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
           onChange={(event) => setQuantity(event.target.value)}
           data-autofocus
         />
-        <div aria-live="polite" className="bg-floor p-3">
-          <p>
-            Saldo atual <strong className="tabular-nums">{balance}</strong>
-            {preview !== null && !short && (
-              <>
-                , passa a <strong className="tabular-nums">{preview}</strong>
-              </>
-            )}
-          </p>
-          <div className="mt-2">
-            <StockRuler
-              current={preview === null || short ? balance : preview}
-              minimum={product.min_stock}
-            />
-          </div>
-          {short && <p className="mt-2 text-danger">A saída é maior que o saldo.</p>}
-        </div>
+        <MovementPreview balance={balance} preview={preview} minimum={product.min_stock} />
         <Field
           label="Justificativa"
           name="reason"

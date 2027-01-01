@@ -32,7 +32,7 @@ export function UsersPage({ currentUserId }: { currentUserId: string }) {
       {users.isError && <LoadError error={users.error} onRetry={() => void users.refetch()} />}
       {users.data && (
         <>
-          <ul className="divide-y divide-ink/15 bg-sheet">
+          <ul className="divide-y divide-ink/15 panel">
             {users.data.items.map((user) => (
               <li
                 key={user.id}

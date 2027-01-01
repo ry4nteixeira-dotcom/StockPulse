@@ -85,3 +85,18 @@ export const useRenameCategory = () =>
 
 export const useDeleteCategory = () =>
   useCatalogMutation((id: string) => send<void>(`/categories/${id}`, 'DELETE'))
+
+/** Todos os produtos de uma situação, juntando as páginas. */
+export function useAllProducts(status: 'active' | 'all') {
+  return useQuery({
+    queryKey: ['products', 'every', status],
+    queryFn: async () => {
+      const all: Products['items'] = []
+      for (let page = 1; ; page += 1) {
+        const result = await api<Products>(`/products${toQuery({ status, page, page_size: 100 })}`)
+        all.push(...result.items)
+        if (all.length >= result.total || result.items.length === 0) return all
+      }
+    },
+  })
+}

@@ -1,18 +1,16 @@
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { LoadError, Loading } from '../../components/Feedback'
+import { LoadError, Loading, Success } from '../../components/Feedback'
 import { Field, SelectField } from '../../components/Field'
 import { Page } from '../../components/Page'
 import { Pagination } from '../../components/Pagination'
-import type { components } from '../../lib/api-schema'
-import { api } from '../../lib/http'
-import { toQuery } from '../../lib/query'
+import { useAllProducts, type Product } from '../catalog/api'
+import { MovementDialog } from '../inventory/MovementDialog'
 import { useLowStock, useSummary } from './api'
 import { LowStockList } from './LowStockList'
 
-export function ReportsPage() {
+export function ReportsPage({ isAdmin }: { isAdmin: boolean }) {
   const [params] = useSearchParams()
   const summary = params.get('aba') === 'resumo'
   const tab = (selected: boolean) =>
@@ -22,7 +20,7 @@ export function ReportsPage() {
 
   return (
     <Page title="Relatórios">
-      <nav aria-label="Relatório" className="flex gap-6 border-b border-ink/25">
+      <nav aria-label="Relatório" className="flex gap-6 border-b border-ink/20">
         <Link className={tab(!summary)} to="/relatorios" aria-current={summary ? undefined : 'page'}>
           Reposição
         </Link>
@@ -34,50 +32,56 @@ export function ReportsPage() {
           Resumo por período
         </Link>
       </nav>
-      {summary ? <PeriodSummary /> : <LowStock />}
+      {summary ? <PeriodSummary /> : <LowStock isAdmin={isAdmin} />}
     </Page>
   )
 }
 
-function LowStock() {
+function LowStock({ isAdmin }: { isAdmin: boolean }) {
   const [page, setPage] = useState(1)
+  const [moving, setMoving] = useState<Product | null>(null)
+  const [message, setMessage] = useState('')
   const low = useLowStock(page)
   if (low.isPending) return <Loading />
   if (low.isError) return <LoadError error={low.error} onRetry={() => void low.refetch()} />
-  if (low.data.total === 0) {
-    return <p className="bg-sheet px-4 py-6">Nenhum produto abaixo do mínimo.</p>
-  }
   return (
     <>
-      <p>Esgotados primeiro, depois quem tem mais unidades faltando.</p>
-      <LowStockList items={low.data.items} />
-      <Pagination page={page} pageSize={low.data.page_size} total={low.data.total} onChange={setPage} />
+      <Success message={message} />
+      {low.data.total === 0 ? (
+        <p className="panel px-4 py-6">Nenhum produto abaixo do mínimo.</p>
+      ) : (
+        <>
+          <p>Esgotados primeiro, depois quem tem mais unidades faltando.</p>
+          <LowStockList
+            items={low.data.items}
+            onMove={(product) => {
+              setMessage('')
+              setMoving(product)
+            }}
+          />
+          <Pagination page={page} pageSize={low.data.page_size} total={low.data.total} onChange={setPage} />
+        </>
+      )}
+      {moving && (
+        <MovementDialog
+          product={moving}
+          isAdmin={isAdmin}
+          onClose={() => setMoving(null)}
+          onDone={(text) => {
+            setMoving(null)
+            setMessage(text)
+          }}
+        />
+      )}
     </>
   )
-}
-
-function useProductOptions() {
-  return useQuery({
-    queryKey: ['products', 'options'],
-    queryFn: async () => {
-      type Products = components['schemas']['Page_ProductOut_']
-      const all: Products['items'] = []
-      for (let page = 1; ; page += 1) {
-        const result = await api<Products>(
-          `/products${toQuery({ status: 'all', page, page_size: 100 })}`,
-        )
-        all.push(...result.items)
-        if (all.length >= result.total || result.items.length === 0) return all
-      }
-    },
-  })
 }
 
 function PeriodSummary() {
   const [filters, setFilters] = useState({ date_from: '', date_to: '', product_id: '', page: 1 })
   const set = (name: string, value: string) =>
     setFilters((current) => ({ ...current, [name]: value, page: 1 }))
-  const products = useProductOptions()
+  const products = useAllProducts('all')
   const summary = useSummary(filters)
 
   return (
@@ -116,11 +120,11 @@ function PeriodSummary() {
         <LoadError error={summary.error} onRetry={() => void summary.refetch()} />
       )}
       {summary.data?.total === 0 && (
-        <p className="bg-sheet px-4 py-6">Nenhuma movimentação nesse período.</p>
+        <p className="panel px-4 py-6">Nenhuma movimentação nesse período.</p>
       )}
       {summary.data && summary.data.total > 0 && (
         <>
-          <table className="w-full bg-sheet text-right tabular-nums">
+          <table className="panel w-full text-right tabular-nums">
             <thead>
               <tr className="border-b-2 border-ink/25 text-sm">
                 <th className="px-3 py-2 text-left font-medium">Produto</th>
