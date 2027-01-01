@@ -1,0 +1,38 @@
+name: Manutenção da demonstração
+
+# Restaura a empresa demo e apaga empresas de teste com mais de 7 dias.
+# Fica desligado até a variável de repositório PUBLISHED valer "true".
+on:
+  schedule:
+    - cron: "23 6 * * *" # 03:23 em São Paulo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish # nunca junto com uma publicação
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    if: vars.PUBLISHED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      - run: uv sync --frozen --no-dev
+      - env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: |
+          uv run --no-dev python -m app.cli purge-expired --days 7
+          uv run --no-dev python -m app.cli reset-demo

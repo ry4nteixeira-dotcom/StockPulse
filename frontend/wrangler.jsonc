@@ -1,0 +1,15 @@
+{
+  // Publicação do frontend. API_ORIGIN e PROXY_SECRET são informados no deploy.
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "stockpulse",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Arquivos estáticos não passam pelo Worker e não contam na cota.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}

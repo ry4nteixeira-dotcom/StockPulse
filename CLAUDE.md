@@ -42,7 +42,7 @@ repositórios genéricos, Three.js e GSAP.
 4. Movimentações (concluída)
 5. Alertas, dashboard, relatórios, tela de auditoria (concluída)
 6. Acabamento: seed, reset, acessibilidade, revisão de segurança (concluída)
-7. Publicação
+7. Publicação (arquivos prontos; falta publicar, guia em [docs/publicacao.md](docs/publicacao.md))
 
 ## Comandos
 

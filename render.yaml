@@ -1,0 +1,25 @@
+# Blueprint da API no Render (plano gratuito). Guia: docs/publicacao.md
+services:
+  - type: web
+    name: stockpulse-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    # Quem publica é o workflow "Publicar", depois dos testes e das migrações.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false # papel stockpulse_app
+      - key: TRUSTED_ORIGINS
+        sync: false # ["https://stockpulse.SEU-SUBDOMINIO.workers.dev"]
+      - key: PROXY_SECRET
+        sync: false # o mesmo valor do segredo no GitHub
+      - key: DEMO_ENABLED
+        value: "true"
+      - key: RETENTION_DAYS
+        value: "7"

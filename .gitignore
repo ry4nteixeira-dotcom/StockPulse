@@ -15,3 +15,5 @@ dist/
 *.dump
 graphify-out/
 frontend/openapi.json
+.wrangler/
+.dev.vars

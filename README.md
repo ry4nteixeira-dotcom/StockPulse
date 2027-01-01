@@ -3,10 +3,37 @@
 Gestão de estoque para pequenos negócios. Projeto de portfólio com FastAPI,
 PostgreSQL e React.
 
-> **Situação:** em construção. Concluídas as fases 0 a 6. Falta publicar. O plano
-> está em [docs/documento-mestre.md](docs/documento-mestre.md).
+![CI](https://github.com/ry4nteixeira-dotcom/StockPulse/actions/workflows/ci.yml/badge.svg)
 
-## O que já funciona
+> **Situação:** MVP completo, ainda não publicado. O roteiro está em
+> [docs/publicacao.md](docs/publicacao.md).
+
+*English summary at the [end of this page](#english-summary).*
+
+## O problema
+
+Pequenos negócios controlam estoque em planilhas e perdem o rastro: o saldo não bate e
+ninguém sabe quem mudou o quê. Aqui todo saldo tem origem numa movimentação com
+responsável e justificativa, e toda alteração fica na auditoria.
+
+![Painel com itens a repor, gráfico de entradas e saídas e últimas movimentações](docs/screenshots/painel.png)
+
+| Ficha de estoque | Movimentação com prévia do saldo |
+|---|---|
+| ![Ficha de estoque de um produto](docs/screenshots/ficha.png) | ![Painel lateral registrando uma saída](docs/screenshots/movimentacao.png) |
+| **Produtos** | **Auditoria** |
+| ![Lista de produtos com a régua de saldo](docs/screenshots/produtos.png) | ![Registro de auditoria com filtros](docs/screenshots/auditoria.png) |
+
+<details>
+<summary>Login e celular</summary>
+
+![Login com as contas de demonstração](docs/screenshots/login.png)
+
+<img src="docs/screenshots/celular.png" alt="Painel em um celular" width="300">
+
+</details>
+
+## O que faz
 
 - Cada empresa se cadastra e só enxerga os próprios dados.
 - Administradores gerenciam a equipe; operadores consultam e registram entradas e saídas.
@@ -15,6 +42,12 @@ PostgreSQL e React.
 - Auditoria gravada na mesma transação de cada alteração, com tela de consulta.
 - Painel com itens a repor e entradas e saídas dos últimos 30 dias; relatórios por
   período e produto.
+
+## Como é feito
+
+React, TypeScript, Vite e Tailwind; Python, FastAPI, SQLAlchemy 2 e Alembic; PostgreSQL;
+Docker Compose e GitHub Actions. Diagramas, modelo do banco e decisões em
+[docs/arquitetura.md](docs/arquitetura.md).
 
 ## Decisões que os testes verificam
 
@@ -104,3 +137,24 @@ Depois de mudar rotas ou schemas, regenere os tipos do frontend com
 - O cadastro revela se um e-mail já existe; o limite por IP reduz a enumeração.
 - Não há teto de itens por empresa: o volume é contido pelo limite de escritas por
   minuto e pela limpeza periódica.
+
+## English summary
+
+StockPulse is a multi-tenant inventory app built as a full-stack portfolio project:
+FastAPI, PostgreSQL and React with TypeScript. Companies register themselves; admins
+manage products and users, operators record stock in and out.
+
+Points worth a look:
+
+- **Concurrency:** movements lock the product row, so two requests cannot spend the same
+  stock. A test runs them in parallel.
+- **Tenant isolation:** the company comes from the session, composite foreign keys back
+  it up, and every route with an ID is tested against another company's data.
+- **Audit trail:** written in the same transaction as the change; the API's database role
+  cannot update or delete it.
+- **Security:** opaque server-side sessions, Argon2id, origin checks, rate limits, body
+  size limit and a strict Content Security Policy.
+
+Run it with `cp .env.example .env && docker compose up --build`, open
+http://localhost:5173 and use one of the demo buttons. The interface is in Brazilian
+Portuguese; code and commits are in English.

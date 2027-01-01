@@ -1,0 +1,117 @@
+# Publicação
+
+Neon (banco), Render (API) e Cloudflare Workers (frontend), nos planos gratuitos. Confira
+os limites de cada um no dia: eles mudam.
+
+Nada é publicado por `push`. Quem publica é o workflow **Publicar**, acionado à mão.
+
+Antes de começar: ative a verificação em duas etapas no GitHub e nos três provedores.
+Nenhum dos valores abaixo vai para o repositório.
+
+## 1. Banco (Neon)
+
+1. Crie um projeto com PostgreSQL 17, na região **AWS US West (Oregon)**, a mesma da API.
+2. Anote o host da conexão **direta** (sem `-pooler`), o usuário e a senha.
+3. Gere duas senhas, uma para cada papel:
+
+   ```bash
+   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
+4. Crie os papéis e o banco (uma única vez), na raiz do repositório:
+
+   ```bash
+   read -rsp "Senha do usuário do Neon: " PGPASSWORD; echo
+   read -rsp "Senha para stockpulse_owner: " OWNER_DB_PASSWORD; echo
+   read -rsp "Senha para stockpulse_app: " APP_DB_PASSWORD; echo
+   export PGPASSWORD OWNER_DB_PASSWORD APP_DB_PASSWORD
+
+   docker run --rm -v "$PWD/docker/postgres:/scripts:ro" \
+     -e PGPASSWORD -e OWNER_DB_PASSWORD -e APP_DB_PASSWORD \
+     -e PGHOST=SEU-HOST.neon.tech -e PGSSLMODE=require \
+     -e POSTGRES_USER=SEU-USUARIO -e DATABASES=stockpulse \
+     postgres:17-alpine sh /scripts/init.sh
+   ```
+
+As duas conexões que você vai usar:
+
+```text
+postgresql+psycopg://stockpulse_owner:SENHA@SEU-HOST.neon.tech/stockpulse?sslmode=require
+postgresql+psycopg://stockpulse_app:SENHA@SEU-HOST.neon.tech/stockpulse?sslmode=require
+```
+
+## 2. Endereços e segredo do proxy
+
+- O endereço do site é `https://stockpulse.SEU-SUBDOMINIO.workers.dev`. O subdomínio
+  aparece no painel da Cloudflare, em *Workers & Pages*.
+- Gere o `PROXY_SECRET` com o mesmo comando do item 1.3. Ele vai no Render **e** no GitHub.
+
+## 3. API (Render)
+
+1. *New → Blueprint* e escolha este repositório. O arquivo `render.yaml` já descreve o serviço.
+2. Preencha o que ele pedir:
+
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | a conexão do `stockpulse_app` |
+   | `TRUSTED_ORIGINS` | `["https://stockpulse.SEU-SUBDOMINIO.workers.dev"]` |
+   | `PROXY_SECRET` | o segredo do item 2 |
+
+3. Em *Settings*, copie o **Deploy Hook**. Anote também o endereço `https://….onrender.com`.
+
+## 4. Token da Cloudflare
+
+*My Profile → API Tokens → Create Token*, com o modelo **Edit Cloudflare Workers**,
+restrito à sua conta. Anote também o *Account ID*.
+
+## 5. GitHub
+
+Em *Settings → Environments*, crie `production` e limite-o ao branch `main`.
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| Secret do ambiente | `MIGRATION_DATABASE_URL` | a conexão do `stockpulse_owner` |
+| Secret do ambiente | `RENDER_DEPLOY_HOOK` | item 3.3 |
+| Secret do ambiente | `CLOUDFLARE_API_TOKEN` | item 4 |
+| Secret do ambiente | `CLOUDFLARE_ACCOUNT_ID` | item 4 |
+| Secret do ambiente | `PROXY_SECRET` | item 2 |
+| Variable do ambiente | `API_ORIGIN` | endereço `onrender.com`, sem barra no final |
+| Variable do ambiente | `SITE_URL` | endereço `workers.dev`, sem barra no final |
+
+## 6. Publicar
+
+*Actions → Publicar → Run workflow*, no branch `main`. Ele roda toda a CI, aplica as
+migrações, recria a demonstração, pede o deploy ao Render, publica o Worker e confere o
+endereço público.
+
+Depois que der certo, crie a variável **de repositório** `PUBLISHED` com o valor `true`.
+Ela liga a manutenção diária, que restaura a demonstração e apaga empresas de teste com
+mais de 7 dias. Rode-a uma vez à mão para conferir. Não exija aprovação manual no ambiente
+`production`, ou a rotina ficará esperando por você.
+
+O GitHub desativa agendamentos de repositórios sem atividade por 60 dias; se acontecer,
+reative em *Actions*.
+
+## 7. Conferir o site
+
+- [ ] Entrar na demonstração como administrador e como operador.
+- [ ] Recarregar a página de um produto não dá erro.
+- [ ] Cadastrar uma empresa, criar um produto, dar entrada e saída.
+- [ ] Uma saída maior que o saldo é recusada.
+- [ ] Nas ferramentas do navegador, o cookie é `__Host-session`, `Secure` e `HttpOnly`, e o
+      console não mostra erros de *Content Security Policy*.
+- [ ] `https://….onrender.com/api/v1/public-config` responde `403` (só o proxy entra).
+
+## Se algo der errado
+
+| Sintoma | Causa provável |
+|---|---|
+| "A publicação ainda não foi configurada" | `API_ORIGIN` ou `PROXY_SECRET` vazios no GitHub |
+| Toda chamada responde `403` "Acesso não permitido" | `PROXY_SECRET` diferente entre Render e GitHub |
+| Só gravar falha, com `403` | `TRUSTED_ORIGINS` não é exatamente o endereço do site |
+| Primeiro acesso demora | O plano gratuito do Render suspende o serviço ocioso |
+| API não inicia | Veja o log: produção exige senhas próprias, origens e segredo |
+
+Para fechar o cadastro público, defina `REGISTRATION_ENABLED=false` no Render. Para voltar
+uma versão, use *Rollback* no Render e na Cloudflare; migrações precisam continuar
+compatíveis com a versão anterior.
