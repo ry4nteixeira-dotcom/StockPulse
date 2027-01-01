@@ -4,6 +4,7 @@ import { ServerUnavailable } from '../components/ServerUnavailable'
 import { AuditPage } from '../features/audit/AuditPage'
 import { AccountPage } from '../features/auth/AccountPage'
 import { LoginPage } from '../features/auth/LoginPage'
+import { NewPasswordPage } from '../features/auth/NewPasswordPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useSession } from '../features/auth/session'
 import { ProductPage } from '../features/catalog/ProductPage'
@@ -27,6 +28,7 @@ export function App() {
   }
 
   const me = session.data
+  if (me?.user.must_change_password) return <NewPasswordPage me={me} />
   return (
     <BrowserRouter>
       <Routes>

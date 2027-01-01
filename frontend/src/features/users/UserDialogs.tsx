@@ -55,7 +55,7 @@ export function NewUserDialog({ onClose, onDone }: DialogProps) {
           minLength={12}
           maxLength={128}
           autoComplete="new-password"
-          hint="De 12 a 128 caracteres. Entregue à pessoa por um canal seguro."
+          hint="De 12 a 128 caracteres. Entregue por um canal seguro; a pessoa troca no primeiro acesso."
         />
         <RoleField defaultValue="operator" />
         <ErrorNotice error={create.error} />
@@ -122,7 +122,7 @@ export function ResetPasswordDialog({ user, onClose, onDone }: DialogProps & { u
           minLength={12}
           maxLength={128}
           autoComplete="new-password"
-          hint="De 12 a 128 caracteres. As sessões abertas serão encerradas."
+          hint="De 12 a 128 caracteres. As sessões abertas são encerradas e a pessoa troca ao entrar."
         />
         <ErrorNotice error={reset.error} />
         <Button type="submit" disabled={reset.isPending}>

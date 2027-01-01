@@ -21,6 +21,7 @@ def test_register_creates_company_admin_and_session(client: TestClient) -> None:
         "name": "Ana Souza",
         "email": "ana@example.com",
         "role": "admin",
+        "must_change_password": False,
     }
     assert client.get("/api/v1/auth/me").json() == body
 

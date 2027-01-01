@@ -146,3 +146,13 @@ def test_command_errors_do_not_print_query_values(
         cli.main(["reset-demo"])
 
     assert "SQL parameters hidden" in str(failure.value)
+
+
+def test_password_set_from_the_command_line_must_be_changed(
+    world: World, db: Engine, owner: Session
+) -> None:
+    maintenance.reset_password(owner, "bruno@example.com", "set-by-the-maintainer")
+    owner.commit()
+
+    (row,) = rows(db, "SELECT must_change_password FROM users WHERE email = 'bruno@example.com'")
+    assert row["must_change_password"] is True

@@ -85,7 +85,11 @@ def change_password(
     if user is None or not verify_password(user.password_hash, data.current_password):
         raise AppError(422, "wrong_password", "A senha atual está incorreta.")
     throttle.clear(db, key)
+    # Senão a troca obrigatória não trocaria nada.
+    if data.new_password == data.current_password:
+        raise AppError(422, "same_password", "A nova senha precisa ser diferente da atual.")
     user.password_hash = hash_password(data.new_password)
+    user.must_change_password = False
     end_sessions(db, user.id)
     audit.record(
         db,

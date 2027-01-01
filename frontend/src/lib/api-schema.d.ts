@@ -440,6 +440,8 @@ export interface components {
              * @enum {string}
              */
             role: "admin" | "operator";
+            /** Must Change Password */
+            must_change_password: boolean;
             /** Is Active */
             is_active: boolean;
             /**
@@ -855,6 +857,8 @@ export interface components {
              * @enum {string}
              */
             role: "admin" | "operator";
+            /** Must Change Password */
+            must_change_password: boolean;
         };
         /** UserUpdateIn */
         UserUpdateIn: {

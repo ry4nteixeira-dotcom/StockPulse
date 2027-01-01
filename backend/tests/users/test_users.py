@@ -32,7 +32,8 @@ def test_list_shows_only_the_own_company_paginated(world: World) -> None:
     assert (body["total"], body["page"], body["page_size"]) == (2, 1, 20)
     second = world.admin.get("/api/v1/users?page=2&page_size=1").json()
     assert [user["email"] for user in second["items"]] == [OPERATOR_EMAIL]
-    assert "password" not in str(body)
+    assert "password_hash" not in str(body) and "$argon2" not in str(body)
+    assert PASSWORD not in str(body)
     assert world.admin.get("/api/v1/users?page_size=101").status_code == 422
 
 

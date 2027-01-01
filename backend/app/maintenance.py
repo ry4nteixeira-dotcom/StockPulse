@@ -219,6 +219,7 @@ def reset_password(db: Session, email: str, password: str) -> None:
     if user is None:
         raise ValueError("Não há usuário com esse e-mail.")
     user.password_hash = hash_password(password)
+    user.must_change_password = True
     db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
     audit.record(
         db,
