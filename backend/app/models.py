@@ -2,6 +2,15 @@
 
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import AuthSession, AuthThrottle
+from app.modules.catalog.models import Category, Product
 from app.modules.users.models import Company, User
 
-__all__ = ["AuditLog", "AuthSession", "AuthThrottle", "Company", "User"]
+__all__ = [
+    "AuditLog",
+    "AuthSession",
+    "AuthThrottle",
+    "Category",
+    "Company",
+    "Product",
+    "User",
+]

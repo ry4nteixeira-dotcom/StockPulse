@@ -44,3 +44,13 @@ class StrictPatch(StrictInput):
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 NewPassword = Annotated[str, Field(min_length=12, max_length=128)]
+
+
+def _without_nul(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("invalid character")
+    return value
+
+
+# Parâmetros de busca não passam por StrictInput, mas vão para o banco do mesmo jeito.
+SearchText = Annotated[str, Field(max_length=100), AfterValidator(_without_nul)]

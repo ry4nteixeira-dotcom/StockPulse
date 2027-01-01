@@ -26,3 +26,10 @@ body {
 .condensed {
   font-stretch: 75%;
 }
+
+/* Ao movimentar, a régua vai do saldo antigo ao novo. */
+@media (prefers-reduced-motion: no-preference) {
+  .stock-level {
+    transition: width 400ms ease-out;
+  }
+}

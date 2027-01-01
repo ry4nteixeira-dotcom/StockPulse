@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -10,11 +11,25 @@ from app.modules.audit.models import AuditLog
 _AUDITED_FIELDS = {
     "company": ("name",),
     "user": ("name", "email", "role", "is_active"),
+    "category": ("name",),
+    "product": (
+        "sku",
+        "name",
+        "description",
+        "category_id",
+        "cost_price",
+        "min_stock",
+        "is_active",
+    ),
 }
 
 
+def _to_json(value: object) -> object:
+    return str(value) if isinstance(value, uuid.UUID | Decimal) else value
+
+
 def snapshot(entity_type: str, entity: object) -> dict[str, Any]:
-    return {field: getattr(entity, field) for field in _AUDITED_FIELDS[entity_type]}
+    return {field: _to_json(getattr(entity, field)) for field in _AUDITED_FIELDS[entity_type]}
 
 
 def record(

@@ -50,3 +50,16 @@ def build_world(app: FastAPI) -> World:
         == 201
     )
     return World(app, admin, signed_in(app, OPERATOR_EMAIL), browser(app), rival)
+
+
+def add_category(admin: TestClient, name: str = "Ferragens") -> str:
+    response = admin.post("/api/v1/categories", json={"name": name})
+    assert response.status_code == 201, response.text
+    return str(response.json()["id"])
+
+
+def add_product(admin: TestClient, sku: str = "PAR-M8", **fields: object) -> str:
+    payload = {"sku": sku, "name": "Parafuso sextavado M8", **fields}
+    response = admin.post("/api/v1/products", json=payload)
+    assert response.status_code == 201, response.text
+    return str(response.json()["id"])

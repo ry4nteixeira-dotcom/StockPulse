@@ -38,7 +38,7 @@ repositórios genéricos, Three.js e GSAP.
 0. Fundação (concluída)
 1. Autenticação e auditoria base (concluída)
 2. Usuários e RBAC (concluída)
-3. Catálogo
+3. Catálogo (concluída)
 4. Movimentações
 5. Alertas, dashboard, relatórios, tela de auditoria
 6. Acabamento: seed, reset, acessibilidade, revisão de segurança
