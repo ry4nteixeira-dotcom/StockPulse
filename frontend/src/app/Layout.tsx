@@ -29,7 +29,7 @@ export function Layout({ me }: { me: Me }) {
             </button>
           </div>
         </div>
-        <nav aria-label="Principal" className="flex overflow-x-auto px-2 sm:px-4">
+        <nav aria-label="Principal" className="flex flex-wrap px-2 sm:px-4">
           {navigationFor(me.user.role).map((item) => (
             <NavLink
               key={item.to}

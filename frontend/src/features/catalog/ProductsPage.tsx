@@ -8,7 +8,8 @@ import { Page } from '../../components/Page'
 import { Pagination } from '../../components/Pagination'
 import { StockLabel, StockRuler } from '../../components/StockRuler'
 import { useDebounced } from '../../lib/useDebounced'
-import { useCategories, useProducts } from './api'
+import { MovementDialog } from '../inventory/MovementDialog'
+import { useCategories, useProducts, type Product } from './api'
 import { CategoriesDialog } from './CategoriesDialog'
 import { ProductDialog } from './ProductDialog'
 
@@ -44,6 +45,7 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
   const categories = useCategories()
   const [dialog, setDialog] = useState<'product' | 'categories' | null>(null)
   const [message, setMessage] = useState('')
+  const [moving, setMoving] = useState<Product | null>(null)
   const filtered = Boolean(filters.search || filters.category_id || filters.status !== 'active')
 
   const open = (next: 'product' | 'categories') => {
@@ -144,9 +146,20 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
                   </td>
                   <td className="px-3 py-3 sm:px-4">
                     <StockRuler current={product.current_stock} minimum={product.min_stock} />
-                    <p className="mt-1 text-sm">
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-sm">
                       <StockLabel current={product.current_stock} minimum={product.min_stock} />
-                    </p>
+                      {product.is_active && (
+                        <Button
+                          variant="quiet"
+                          onClick={() => {
+                            setMessage('')
+                            setMoving(product)
+                          }}
+                        >
+                          Movimentar<span className="sr-only"> {product.name}</span>
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -170,6 +183,17 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
         />
       )}
       {dialog === 'categories' && <CategoriesDialog onClose={() => setDialog(null)} />}
+      {moving && (
+        <MovementDialog
+          product={moving}
+          isAdmin={isAdmin}
+          onClose={() => setMoving(null)}
+          onDone={(text) => {
+            setMoving(null)
+            setMessage(text)
+          }}
+        />
+      )}
     </Page>
   )
 }

@@ -24,7 +24,9 @@ APP_URL = os.environ.get(
 )
 
 
-TABLES = "audit_logs, products, categories, sessions, auth_throttle, users, companies"
+TABLES = (
+    "audit_logs, stock_movements, products, categories, sessions, auth_throttle, users, companies"
+)
 
 
 def alembic_config() -> Config:

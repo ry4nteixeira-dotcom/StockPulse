@@ -5,11 +5,15 @@ export function HomePage() {
     <main className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="condensed text-4xl font-semibold">Seu estoque</h1>
       <p className="mt-2">
-        Cadastre e consulte os itens em{' '}
+        Cadastre itens e registre entradas e saídas em{' '}
         <Link className="font-medium text-structure underline" to="/produtos">
           Produtos
         </Link>
-        . As movimentações ainda estão em construção.
+        . O histórico completo fica em{' '}
+        <Link className="font-medium text-structure underline" to="/movimentacoes">
+          Movimentações
+        </Link>
+        .
       </p>
     </main>
   )

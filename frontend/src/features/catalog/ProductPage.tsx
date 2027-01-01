@@ -6,6 +6,8 @@ import { ErrorNotice, LoadError, Loading, Success } from '../../components/Feedb
 import { Page } from '../../components/Page'
 import { StockLabel, StockRuler } from '../../components/StockRuler'
 import { formatMoney } from '../../lib/money'
+import { History } from '../inventory/History'
+import { MovementDialog } from '../inventory/MovementDialog'
 import { useProduct, useSetProductActive, type Product } from './api'
 import { ProductDialog } from './ProductDialog'
 
@@ -37,6 +39,8 @@ export function ProductPage({ isAdmin }: { isAdmin: boolean }) {
 function ProductDetails({ product, isAdmin }: { product: Product; isAdmin: boolean }) {
   const setActive = useSetProductActive(product.id)
   const [editing, setEditing] = useState(false)
+  const [moving, setMoving] = useState(false)
+  const [page, setPage] = useState(1)
   const [message, setMessage] = useState('')
 
   const toggle = () => {
@@ -82,6 +86,17 @@ function ProductDetails({ product, isAdmin }: { product: Product; isAdmin: boole
         <div className="mt-4">
           <StockRuler current={product.current_stock} minimum={product.min_stock} />
         </div>
+        {product.is_active && (
+          <Button
+            className="mt-4"
+            onClick={() => {
+              setMessage('')
+              setMoving(true)
+            }}
+          >
+            Movimentar
+          </Button>
+        )}
       </section>
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
         {[
@@ -96,6 +111,26 @@ function ProductDetails({ product, isAdmin }: { product: Product; isAdmin: boole
         ))}
       </dl>
       {product.description && <p className="max-w-prose">{product.description}</p>}
+      <section className="space-y-3">
+        <h2 className="condensed text-2xl font-semibold">Ficha de estoque</h2>
+        <History
+          filters={{ product_id: product.id, page }}
+          onPage={setPage}
+          empty="Nenhuma movimentação. O saldo começa pela primeira entrada."
+        />
+      </section>
+      {moving && (
+        <MovementDialog
+          product={product}
+          isAdmin={isAdmin}
+          onClose={() => setMoving(false)}
+          onDone={(text) => {
+            setMoving(false)
+            setPage(1)
+            setMessage(text)
+          }}
+        />
+      )}
       {editing && (
         <ProductDialog
           product={product}

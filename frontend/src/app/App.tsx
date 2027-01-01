@@ -7,6 +7,7 @@ import { RegisterPage } from '../features/auth/RegisterPage'
 import { useSession } from '../features/auth/session'
 import { ProductPage } from '../features/catalog/ProductPage'
 import { ProductsPage } from '../features/catalog/ProductsPage'
+import { MovementsPage } from '../features/inventory/MovementsPage'
 import { UsersPage } from '../features/users/UsersPage'
 import { HomePage } from './HomePage'
 import { Layout } from './Layout'
@@ -30,6 +31,7 @@ export function App() {
             <Route index element={<HomePage />} />
             <Route path="produtos" element={<ProductsPage isAdmin={me.user.role === 'admin'} />} />
             <Route path="produtos/:id" element={<ProductPage isAdmin={me.user.role === 'admin'} />} />
+            <Route path="movimentacoes" element={<MovementsPage />} />
             <Route path="conta" element={<AccountPage me={me} />} />
             {me.user.role === 'admin' && (
               <Route path="usuarios" element={<UsersPage currentUserId={me.user.id} />} />

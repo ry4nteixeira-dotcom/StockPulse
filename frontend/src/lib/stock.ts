@@ -11,3 +11,14 @@ export function ruler(current: number, minimum: number) {
   const scale = Math.max(current, minimum * 2, 1)
   return { level: 100 * (current / scale), mark: 100 * (minimum / scale) }
 }
+
+export type MovementType = 'in' | 'out' | 'adjustment'
+
+/** Saldo que a movimentação deixaria, ou null enquanto o número não serve. */
+export function previewStock(current: number, type: MovementType, typed: string): number | null {
+  if (!/^\d+$/.test(typed)) return null
+  const value = Number(typed)
+  if (type === 'adjustment') return value
+  if (value === 0) return null
+  return type === 'in' ? current + value : current - value
+}

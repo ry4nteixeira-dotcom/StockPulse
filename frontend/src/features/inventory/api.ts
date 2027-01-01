@@ -1,0 +1,50 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import type { components } from '../../lib/api-schema'
+import { api } from '../../lib/http'
+import { toQuery } from '../../lib/query'
+import type { MovementType } from '../../lib/stock'
+
+export type Movement = components['schemas']['MovementOut']
+type Movements = components['schemas']['Page_MovementOut_']
+
+export const TYPE_LABELS: Record<MovementType, string> = {
+  in: 'Entrada',
+  out: 'Saída',
+  adjustment: 'Ajuste',
+}
+
+export interface MovementFilters {
+  product_id?: string
+  type?: string
+  page: number
+}
+
+export function useMovements(filters: MovementFilters) {
+  return useQuery({
+    queryKey: ['movements', filters],
+    queryFn: () => api<Movements>(`/movements${toQuery({ ...filters })}`),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export interface MovementRequest {
+  type: MovementType
+  body:
+    | components['schemas']['MovementIn']
+    | components['schemas']['AdjustmentIn']
+}
+
+export function useRegisterMovement() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ type, body }: MovementRequest) =>
+      api<Movement>(`/movements/${type}`, { method: 'POST', body: JSON.stringify(body) }),
+    // Mesmo na recusa o saldo pode ter mudado: as telas são atualizadas.
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ['products'] }),
+        client.invalidateQueries({ queryKey: ['movements'] }),
+      ]),
+  })
+}

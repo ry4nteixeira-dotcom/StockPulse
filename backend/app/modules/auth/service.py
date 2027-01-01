@@ -73,11 +73,20 @@ def change_password(
     ensure_not_demo(auth)
     key = f"password:{auth.user.id}"
     throttle.hit(engine, key, limit=settings.login_attempts_per_account, window=_LOGIN_WINDOW)
-    if not verify_password(auth.user.password_hash, data.current_password):
+    # Relê com bloqueio: uma redefinição feita por um admin neste instante prevalece.
+    # Sem autoflush, o usuário é bloqueado antes da sessão, na mesma ordem dos admins.
+    with db.no_autoflush:
+        user = db.scalar(
+            select(User)
+            .where(User.id == auth.user.id)
+            .with_for_update(key_share=True)
+            .execution_options(populate_existing=True)
+        )
+    if user is None or not verify_password(user.password_hash, data.current_password):
         raise AppError(422, "wrong_password", "A senha atual está incorreta.")
     throttle.clear(engine, key)
-    auth.user.password_hash = hash_password(data.new_password)
-    end_sessions(db, auth.user.id)
+    user.password_hash = hash_password(data.new_password)
+    end_sessions(db, user.id)
     audit.record(
         db,
         company_id=auth.company.id,
@@ -147,7 +156,10 @@ def login(
         engine, account_key, limit=settings.login_attempts_per_account, window=_LOGIN_WINDOW
     )
 
-    user = db.scalar(select(User).where(func.lower(User.email) == data.email))
+    # FOR SHARE: espera uma desativação ou troca de senha em andamento e lê o resultado dela.
+    user = db.scalar(
+        select(User).where(func.lower(User.email) == data.email).with_for_update(read=True)
+    )
     valid = verify_password(user.password_hash if user else None, data.password)
     if user is None or not valid or not user.is_active:
         _register_failure(db, user)

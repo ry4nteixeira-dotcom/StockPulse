@@ -31,6 +31,10 @@ MATRIX = {
     ("patch", "/api/v1/products/{product_id}"): ADMIN,
     ("post", "/api/v1/products/{product_id}/deactivate"): ADMIN,
     ("post", "/api/v1/products/{product_id}/activate"): ADMIN,
+    ("get", "/api/v1/movements"): SIGNED_IN,
+    ("post", "/api/v1/movements/in"): SIGNED_IN,
+    ("post", "/api/v1/movements/out"): SIGNED_IN,
+    ("post", "/api/v1/movements/adjustment"): ADMIN,
 }
 PRIVATE = [(route, level) for route, level in MATRIX.items() if level != PUBLIC]
 

@@ -3,9 +3,30 @@
 Gestão de estoque para pequenos negócios. Projeto de portfólio com FastAPI,
 PostgreSQL e React.
 
-> **Situação:** em construção. Concluídas as fases 0 (fundação), 1 (cadastro, login,
-> sessão e auditoria), 2 (usuários e permissões) e 3 (catálogo). Ainda não há
-> movimentações de estoque. O plano está em [docs/documento-mestre.md](docs/documento-mestre.md).
+> **Situação:** em construção. Concluídas as fases 0 a 4 (autenticação, usuários,
+> catálogo e movimentações). Faltam dashboard, relatórios, tela de auditoria, dados
+> de demonstração e publicação. O plano está em
+> [docs/documento-mestre.md](docs/documento-mestre.md).
+
+## O que já funciona
+
+- Cada empresa se cadastra e só enxerga os próprios dados.
+- Administradores gerenciam a equipe; operadores consultam e registram entradas e saídas.
+- Produtos com SKU único por empresa, categorias, busca, filtros e aviso de reposição.
+- Entrada, saída e ajuste por contagem, sem saldo negativo, com ficha de estoque.
+- Auditoria gravada na mesma transação de cada alteração.
+
+## Decisões que os testes verificam
+
+| Decisão | Como é provada |
+|---|---|
+| Duas saídas simultâneas não gastam o mesmo saldo | `tests/inventory/test_concurrency.py` |
+| Falha no meio da operação não grava nada | `tests/inventory/test_movements.py` |
+| Uma empresa não alcança dados de outra | `tests/security/test_isolation.py` |
+| Toda rota tem regra de acesso declarada | `tests/security/test_permissions.py` |
+| A API não consegue reescrever auditoria nem histórico | papel do banco sem `UPDATE` e `DELETE` |
+
+Os caminhos são relativos a `backend/`.
 
 ## Executar com Docker
 
@@ -64,3 +85,4 @@ Depois de mudar rotas ou schemas, regenere os tipos do frontend com
 - O cadastro revela se um e-mail já existe; o limite por IP reduz a enumeração.
 - Atrás de um proxy, o limite por IP ainda enxerga o endereço do proxy. Isso será
   tratado na publicação.
+- Não há limite de requisições nas escritas autenticadas nem de itens por empresa.

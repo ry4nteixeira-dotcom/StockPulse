@@ -3,6 +3,7 @@
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import AuthSession, AuthThrottle
 from app.modules.catalog.models import Category, Product
+from app.modules.inventory.models import StockMovement
 from app.modules.users.models import Company, User
 
 __all__ = [
@@ -12,5 +13,6 @@ __all__ = [
     "Category",
     "Company",
     "Product",
+    "StockMovement",
     "User",
 ]

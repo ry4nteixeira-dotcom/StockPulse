@@ -21,6 +21,14 @@ _AUDITED_FIELDS = {
         "min_stock",
         "is_active",
     ),
+    "movement": (
+        "product_id",
+        "type",
+        "quantity_delta",
+        "stock_before",
+        "stock_after",
+        "reason",
+    ),
 }
 
 

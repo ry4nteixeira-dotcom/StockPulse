@@ -2,7 +2,15 @@ import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 /** `<dialog>` nativo: prende o foco, fecha com Esc e devolve o foco ao fechar. */
-export function Dialog(props: { title: string; onClose: () => void; children: ReactNode }) {
+interface DialogProps {
+  title: string
+  onClose: () => void
+  children: ReactNode
+  /** Painel lateral: a lista continua visível ao lado. */
+  side?: boolean
+}
+
+export function Dialog(props: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -20,7 +28,9 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
         event.preventDefault()
         props.onClose()
       }}
-      className="m-auto w-full max-w-md rounded bg-sheet p-6 text-ink backdrop:bg-ink/60"
+      className={`w-full max-w-md bg-sheet p-6 text-ink backdrop:bg-ink/60 ${
+        props.side ? 'my-0 mr-0 ml-auto h-dvh max-h-none' : 'm-auto rounded'
+      }`}
     >
       <div className="flex items-start justify-between gap-4">
         <h2 id={titleId} className="condensed text-2xl font-semibold">
