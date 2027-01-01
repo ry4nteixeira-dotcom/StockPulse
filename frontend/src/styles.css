@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/standard.css';
+
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #16213a;
+  --color-structure: #1d4e9e;
+  --color-beam: #e4601b;
+  --color-beam-ink: #b5430f;
+  --color-danger: #b3202a;
+  --color-floor: #eef1f5;
+  --color-sheet: #ffffff;
+}
+
+body {
+  @apply bg-floor text-ink font-sans antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-structure);
+  outline-offset: 2px;
+}
+
+/* Largura condensada para títulos e saldos, como em etiqueta de prateleira. */
+.condensed {
+  font-stretch: 75%;
+}

@@ -1,0 +1,34 @@
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from tests.conftest import make_settings
+
+
+def test_wildcard_origin_is_rejected() -> None:
+    with pytest.raises(ValidationError, match="wildcard"):
+        make_settings(allowed_origins=["*"])
+
+
+def test_allowed_origins_default_to_none() -> None:
+    assert make_settings().allowed_origins == []
+
+
+def test_database_password_is_not_exposed_in_repr() -> None:
+    assert "dev-app-password" not in repr(make_settings())
+
+
+def test_cors_headers_only_for_listed_origins(client: TestClient) -> None:
+    allowed = client.get("/api/v1/health", headers={"Origin": "https://allowed.example"})
+    other = client.get("/api/v1/health", headers={"Origin": "https://evil.example"})
+
+    assert allowed.headers["access-control-allow-origin"] == "https://allowed.example"
+    assert "access-control-allow-origin" not in other.headers
+
+
+@pytest.mark.parametrize("password", ["dev-app-password", "ci-superuser-password"])
+def test_production_refuses_the_public_development_passwords(password: str) -> None:
+    url = f"postgresql+psycopg://stockpulse_app:{password}@db.example:5432/stockpulse"
+
+    with pytest.raises(ValidationError, match="development password"):
+        make_settings(environment="production", database_url=url)
