@@ -4,6 +4,8 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
+    "email-validator>=2.4.0",
     "fastapi>=0.170.9",
     "psycopg[binary]>=3.3.11",
     "pydantic-settings>=2.16.4",
@@ -28,7 +30,8 @@ target-version = "py313"
 select = ["E", "F", "W", "I", "UP", "B", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+# S608: SQL montado nos testes usa apenas constantes do próprio teste.
+"tests/**" = ["S101", "S105", "S106", "S608"]
 
 [tool.mypy]
 strict = true

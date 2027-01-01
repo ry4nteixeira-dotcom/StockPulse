@@ -2,7 +2,7 @@ import logging
 import time
 import uuid
 
-from starlette.datastructures import MutableHeaders
+from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.context import request_id_var
@@ -64,3 +64,22 @@ class RequestContextMiddleware:
                 (time.perf_counter() - started) * 1000,
             )
             request_id_var.reset(token)
+
+
+_SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+class TrustedOriginMiddleware:
+    """Bloqueia escritas vindas de outra origem (CSRF). Navegadores sempre enviam Origin."""
+
+    def __init__(self, app: ASGIApp, trusted_origins: list[str]) -> None:
+        self.app = app
+        self.trusted = frozenset(trusted_origins)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        is_write = scope["type"] == "http" and scope["method"] not in _SAFE_METHODS
+        if is_write and Headers(scope=scope).get("origin") not in self.trusted:
+            response = error_response(403, "origin_not_allowed", "Origem não permitida.")
+            await response(scope, receive, send)
+            return
+        await self.app(scope, receive, send)

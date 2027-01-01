@@ -1,0 +1,7 @@
+"""Importa todos os modelos, para o Alembic enxergar o esquema completo."""
+
+from app.modules.audit.models import AuditLog
+from app.modules.auth.models import AuthSession, AuthThrottle
+from app.modules.users.models import Company, User
+
+__all__ = ["AuditLog", "AuthSession", "AuthThrottle", "Company", "User"]

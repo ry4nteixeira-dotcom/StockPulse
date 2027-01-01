@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from app.core.database import Base
+from app.models import AuditLog  # noqa: F401 - registra todos os modelos
 
 # Migrações usam o papel dono do esquema, nunca o papel da API.
 url = os.environ["MIGRATION_DATABASE_URL"]

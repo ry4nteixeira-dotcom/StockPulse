@@ -26,6 +26,21 @@ def error_response(
     return JSONResponse({"error": error}, status_code=status)
 
 
+class AppError(Exception):
+    """Erro de regra de negócio, com código estável e mensagem para a pessoa."""
+
+    def __init__(self, status: int, code: str, message: str) -> None:
+        super().__init__(code)
+        self.status = status
+        self.code = code
+        self.message = message
+
+
+async def _handle_app_error(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, AppError)  # noqa: S101
+    return error_response(exc.status, exc.code, exc.message)
+
+
 async def _handle_http_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, HTTPException)  # noqa: S101 - registrado só para este tipo
     code, message = _HTTP_ERRORS.get(exc.status_code, ("http_error", "Requisição inválida."))
@@ -45,5 +60,6 @@ async def _handle_validation_error(_: Request, exc: Exception) -> JSONResponse:
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(AppError, _handle_app_error)
     app.add_exception_handler(HTTPException, _handle_http_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)

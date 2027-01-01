@@ -1,10 +1,13 @@
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
 
 from app.core.config import Settings
 from app.main import create_app
@@ -19,8 +22,21 @@ APP_URL = os.environ.get(
 )
 
 
+ORIGIN = "https://testserver"
+TABLES = "audit_logs, sessions, auth_throttle, users, companies"
+
+
+def alembic_config() -> Config:
+    os.environ["MIGRATION_DATABASE_URL"] = OWNER_URL
+    return Config(str(Path(__file__).parents[1] / "alembic.ini"))
+
+
 def make_settings(**overrides: object) -> Settings:
-    values: dict[str, object] = {"database_url": APP_URL, "environment": "test"}
+    values: dict[str, object] = {
+        "database_url": APP_URL,
+        "environment": "test",
+        "trusted_origins": [ORIGIN],
+    }
     values.update(overrides)
     return Settings(_env_file=None, **values)  # type: ignore[arg-type]
 
@@ -48,3 +64,16 @@ def app_engine() -> Iterator[Engine]:
     engine = create_engine(APP_URL)
     yield engine
     engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def migrated_database() -> None:
+    command.upgrade(alembic_config(), "head")
+
+
+@pytest.fixture
+def db(migrated_database: None, owner_engine: Engine) -> Engine:
+    """Banco limpo; devolve o engine do dono, para preparar e conferir dados."""
+    with owner_engine.begin() as conn:
+        conn.execute(text(f"TRUNCATE {TABLES} CASCADE"))
+    return owner_engine

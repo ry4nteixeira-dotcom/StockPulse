@@ -32,3 +32,10 @@ def test_production_refuses_the_public_development_passwords(password: str) -> N
 
     with pytest.raises(ValidationError, match="development password"):
         make_settings(environment="production", database_url=url)
+
+
+def test_production_requires_trusted_origins() -> None:
+    url = "postgresql+psycopg://stockpulse_app:a-long-random-value@db.example:5432/stockpulse"
+
+    with pytest.raises(ValidationError, match="TRUSTED_ORIGINS"):
+        make_settings(environment="production", database_url=url, trusted_origins=[])

@@ -1,49 +1,39 @@
-import { useCallback, useEffect, useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
-import { api } from '../lib/http'
-
-type Status = 'checking' | 'online' | 'offline'
-
-const MESSAGES: Record<Status, string> = {
-  checking: 'Conectando ao servidor…',
-  online: 'Servidor disponível.',
-  offline: 'O servidor não respondeu. Ele pode estar iniciando.',
-}
+import { ServerUnavailable } from '../components/ServerUnavailable'
+import { LoginPage } from '../features/auth/LoginPage'
+import { RegisterPage } from '../features/auth/RegisterPage'
+import { useSession } from '../features/auth/session'
+import { HomePage } from './HomePage'
+import { Layout } from './Layout'
 
 export function App() {
-  const [status, setStatus] = useState<Status>('checking')
+  const session = useSession()
 
-  const check = useCallback(() => {
-    setStatus('checking')
-    api('/health').then(
-      () => setStatus('online'),
-      () => setStatus('offline'),
-    )
-  }, [])
+  if (session.isPending) {
+    return <p role="status" className="px-6 py-16">Conectando ao servidor…</p>
+  }
+  if (session.isError) {
+    return <ServerUnavailable onRetry={() => void session.refetch()} />
+  }
 
-  useEffect(check, [check])
-
+  const me = session.data
   return (
-    <div className="min-h-screen">
-      <header className="bg-ink px-6 py-4 text-sheet">
-        <p className="condensed text-2xl font-bold">StockPulse</p>
-      </header>
-      <main className="mx-auto max-w-3xl px-6 py-12">
-        <h1 className="condensed text-4xl font-semibold">Controle de estoque</h1>
-        <p className="mt-2">Entradas, saídas e ajustes com histórico de quem fez o quê.</p>
-        <p role="status" className="mt-8 border-t border-ink/15 pt-4">
-          {MESSAGES[status]}
-        </p>
-        {status === 'offline' && (
-          <button
-            type="button"
-            onClick={check}
-            className="mt-3 rounded bg-structure px-4 py-2 font-medium text-sheet"
-          >
-            Tentar novamente
-          </button>
+    <BrowserRouter>
+      <Routes>
+        {me ? (
+          <Route element={<Layout me={me} />}>
+            <Route index element={<HomePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        ) : (
+          <>
+            <Route path="/entrar" element={<LoginPage />} />
+            <Route path="/cadastro" element={<RegisterPage />} />
+            <Route path="*" element={<Navigate to="/entrar" replace />} />
+          </>
         )}
-      </main>
-    </div>
+      </Routes>
+    </BrowserRouter>
   )
 }

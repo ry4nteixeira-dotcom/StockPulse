@@ -3,8 +3,9 @@
 Gestão de estoque para pequenos negócios. Projeto de portfólio com FastAPI,
 PostgreSQL e React.
 
-> **Situação:** em construção. Concluída a fase 0 (fundação). Ainda não há
-> funcionalidades de estoque. O plano está em [docs/documento-mestre.md](docs/documento-mestre.md).
+> **Situação:** em construção. Concluídas as fases 0 (fundação) e 1 (cadastro,
+> login, sessão e auditoria). Ainda não há funcionalidades de estoque. O plano está
+> em [docs/documento-mestre.md](docs/documento-mestre.md).
 
 ## Executar com Docker
 
@@ -31,6 +32,9 @@ recomeçar do zero (apaga os dados locais): `docker compose down -v`.
 | `DATABASE_URL` | API | Conexão com o papel `stockpulse_app` |
 | `MIGRATION_DATABASE_URL` | Alembic | Conexão com o papel `stockpulse_owner` |
 | `ENVIRONMENT` | API | `development`, `test` ou `production` (padrão) |
+| `TRUSTED_ORIGINS` | API | Lista JSON de origens do frontend aceitas em escritas; obrigatória em produção |
+| `REGISTRATION_ENABLED` | API | Liga ou desliga o cadastro público (padrão `true`) |
+| `MAX_COMPANIES_PER_DAY` | API | Teto diário de novas empresas (padrão 20) |
 | `ALLOWED_ORIGINS` | API | Lista JSON de origens CORS; vazia por padrão, `*` é recusado |
 | `API_PROXY_TARGET` | Vite | Endereço da API para o proxy de `/api` |
 
@@ -50,3 +54,13 @@ npm ci
 npm test
 npm run build
 ```
+
+Depois de mudar rotas ou schemas, regenere os tipos do frontend com
+`npm run gen:api`.
+
+## Limites conhecidos
+
+- Não há verificação de e-mail nem recuperação de senha por e-mail.
+- O cadastro revela se um e-mail já existe; o limite por IP reduz a enumeração.
+- Atrás de um proxy, o limite por IP ainda enxerga o endereço do proxy. Isso será
+  tratado na publicação.

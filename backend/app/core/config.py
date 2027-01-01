@@ -14,8 +14,21 @@ class Settings(BaseSettings):
     database_url: SecretStr
     # JSON no ambiente, ex.: ALLOWED_ORIGINS='["http://localhost:5173"]'
     allowed_origins: list[str] = []
+    # Origens do frontend aceitas em requisições que alteram dados (proteção CSRF).
+    trusted_origins: list[str] = []
 
-    @field_validator("allowed_origins")
+    registration_enabled: bool = True
+    max_companies_per_day: int = 20
+    # Limites por janela: login em 15 minutos, cadastro em 1 hora.
+    login_attempts_per_account: int = 5
+    login_attempts_per_ip: int = 30
+    register_attempts_per_ip: int = 3
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.environment != "development"
+
+    @field_validator("allowed_origins", "trusted_origins")
     @classmethod
     def reject_wildcard(cls, origins: list[str]) -> list[str]:
         if any("*" in origin for origin in origins):
@@ -28,4 +41,6 @@ class Settings(BaseSettings):
         password = make_url(self.database_url.get_secret_value()).password or ""
         if self.environment == "production" and str(password).startswith(("dev-", "ci-")):
             raise ValueError("development password is not allowed in production")
+        if self.environment == "production" and not self.trusted_origins:
+            raise ValueError("TRUSTED_ORIGINS is required in production")
         return self
