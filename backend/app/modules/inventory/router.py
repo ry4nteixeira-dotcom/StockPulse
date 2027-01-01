@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Header, Query
 
 from app.core.database import Db
 from app.core.pagination import Page, PageNumber, PageSize
@@ -11,6 +11,9 @@ from app.modules.inventory import service
 from app.modules.inventory.schemas import AdjustmentIn, MovementIn, MovementOut, MovementType
 
 router = APIRouter(prefix="/movements", tags=["movements"])
+
+# Opcional: com a mesma chave, reenviar o pedido não registra outra movimentação.
+IdempotencyKey = Annotated[uuid.UUID | None, Header()]
 
 
 @router.get("", summary="Histórico de movimentações (autenticado)")
@@ -36,15 +39,21 @@ def list_movements(
 
 
 @router.post("/in", status_code=201, summary="Registrar entrada (autenticado)")
-def register_entry(data: MovementIn, auth: CurrentAuth, db: Db) -> MovementOut:
-    return service.register_entry(db, auth, data)
+def register_entry(
+    data: MovementIn, auth: CurrentAuth, db: Db, idempotency_key: IdempotencyKey = None
+) -> MovementOut:
+    return service.register_entry(db, auth, data, idempotency_key)
 
 
 @router.post("/out", status_code=201, summary="Registrar saída (autenticado)")
-def register_exit(data: MovementIn, auth: CurrentAuth, db: Db) -> MovementOut:
-    return service.register_exit(db, auth, data)
+def register_exit(
+    data: MovementIn, auth: CurrentAuth, db: Db, idempotency_key: IdempotencyKey = None
+) -> MovementOut:
+    return service.register_exit(db, auth, data, idempotency_key)
 
 
 @router.post("/adjustment", status_code=201, summary="Ajustar por contagem (admin)")
-def register_adjustment(data: AdjustmentIn, auth: AdminAuth, db: Db) -> MovementOut:
-    return service.register_adjustment(db, auth, data)
+def register_adjustment(
+    data: AdjustmentIn, auth: AdminAuth, db: Db, idempotency_key: IdempotencyKey = None
+) -> MovementOut:
+    return service.register_adjustment(db, auth, data, idempotency_key)

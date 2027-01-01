@@ -40,9 +40,10 @@ responsável e justificativa, e toda alteração fica na auditoria.
 - Quem recebe uma senha criada por outra pessoa precisa trocá-la no primeiro acesso.
 - Produtos com SKU único por empresa, categorias, busca, filtros e aviso de reposição.
 - Entrada, saída e ajuste por contagem, sem saldo negativo, com ficha de estoque.
+- Reenviar a mesma movimentação (clique repetido, rede instável) não a registra de novo.
 - Auditoria gravada na mesma transação de cada alteração, com tela de consulta.
-- Painel com itens a repor e entradas e saídas dos últimos 30 dias; relatórios por
-  período e produto.
+- Painel com itens a repor, valor em estoque a preço de custo e entradas e saídas dos
+  últimos 30 dias; relatórios por período e produto.
 
 ## Como é feito
 
@@ -55,6 +56,7 @@ Docker Compose e GitHub Actions. Diagramas, modelo do banco e decisões em
 | Decisão | Como é provada |
 |---|---|
 | Duas saídas simultâneas não gastam o mesmo saldo | `tests/inventory/test_concurrency.py` |
+| O mesmo envio repetido vale uma vez | `tests/inventory/test_idempotency.py` |
 | Falha no meio da operação não grava nada | `tests/inventory/test_movements.py` |
 | Uma empresa não alcança dados de outra | `tests/security/test_isolation.py` |
 | Toda rota tem regra de acesso declarada | `tests/security/test_permissions.py` |

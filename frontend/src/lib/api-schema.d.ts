@@ -540,6 +540,8 @@ export interface components {
             low_stock: number;
             /** Out Of Stock */
             out_of_stock: number;
+            /** Stock Value */
+            stock_value: string;
             /** Daily */
             daily: components["schemas"]["DayOut"][];
             /** Recent Movements */
@@ -1565,7 +1567,9 @@ export interface operations {
     register_entry_api_v1_movements_in_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1598,7 +1602,9 @@ export interface operations {
     register_exit_api_v1_movements_out_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1631,7 +1637,9 @@ export interface operations {
     register_adjustment_api_v1_movements_adjustment_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

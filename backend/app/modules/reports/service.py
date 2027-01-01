@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime, timedelta
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import ColumnElement, func, select
@@ -34,11 +35,12 @@ def _entries_exits_adjustments() -> tuple[ColumnElement[int], ...]:
 
 def dashboard(db: Session, auth: AuthContext) -> DashboardOut:
     active = (Product.company_id == auth.company.id, Product.is_active)
-    products, low, out = db.execute(
+    products, low, out, value = db.execute(
         select(
             func.count(),
             func.count().filter(Product.current_stock < Product.min_stock),
             func.count().filter(Product.current_stock == 0),
+            func.coalesce(func.sum(Product.current_stock * Product.cost_price), 0),
         ).where(*active)
     ).one()
     recent, _ = inventory.list_movements(
@@ -48,6 +50,7 @@ def dashboard(db: Session, auth: AuthContext) -> DashboardOut:
         products=products,
         low_stock=low,
         out_of_stock=out,
+        stock_value=Decimal(value).quantize(Decimal("0.01")),
         daily=_daily(db, auth),
         recent_movements=recent,
     )

@@ -7,6 +7,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     String,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -28,11 +29,18 @@ class StockMovement(Base):
     stock_before: Mapped[int]
     stock_after: Mapped[int]
     reason: Mapped[str] = mapped_column(String(300))
+    # Identifica o pedido: a repetição devolve esta movimentação em vez de criar outra.
+    idempotency_key: Mapped[uuid.UUID | None]
     # Hora da gravação, não do início da transação: assim o histórico segue a ordem
     # em que o bloqueio do produto foi obtido.
     created_at: Mapped[datetime] = mapped_column(server_default=func.clock_timestamp())
 
     __table_args__ = (
+        UniqueConstraint(
+            "company_id",
+            "idempotency_key",
+            name="uq_stock_movements_company_id_idempotency_key",
+        ),
         ForeignKeyConstraint(["company_id", "product_id"], ["products.company_id", "products.id"]),
         ForeignKeyConstraint(["company_id", "user_id"], ["users.company_id", "users.id"]),
         CheckConstraint("stock_after = stock_before + quantity_delta", name="balance"),

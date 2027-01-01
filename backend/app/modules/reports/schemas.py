@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from decimal import Decimal
 
 from pydantic import BaseModel
 
@@ -17,6 +18,8 @@ class DashboardOut(BaseModel):
     products: int
     low_stock: int
     out_of_stock: int
+    # Saldo atual a preço de custo.
+    stock_value: Decimal
     daily: list[DayOut]
     recent_movements: list[MovementOut]
 

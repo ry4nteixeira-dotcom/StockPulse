@@ -50,3 +50,17 @@ def test_only_own_company_counts(world: World) -> None:
 
     assert (body["products"], body["low_stock"], body["recent_movements"]) == (0, 0, [])
     assert sum(day["entries"] for day in body["daily"]) == 0
+
+
+def test_stock_value_uses_cost_price_and_only_the_own_company(world: World) -> None:
+    empty = world.admin.get("/api/v1/dashboard").json()["stock_value"]
+    screws = add_product(world.admin, cost_price="0.35")
+    tape = add_product(world.admin, sku="FIT", cost_price="4.90")
+    move(world.admin, "in", screws, quantity=100)
+    move(world.admin, "in", tape, quantity=3)
+    rival = add_product(world.rival, cost_price="999.00")
+    move(world.rival, "in", rival, quantity=5)
+
+    value = world.operator.get("/api/v1/dashboard").json()["stock_value"]
+
+    assert (empty, value) == ("0.00", "49.70")

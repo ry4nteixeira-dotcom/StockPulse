@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 
 import { LoadError, Loading } from '../../components/Feedback'
 import { Page } from '../../components/Page'
+import { formatMoney } from '../../lib/money'
 import { MovementTable } from '../inventory/MovementTable'
 import { useDashboard, useLowStock, type Dashboard } from './api'
 import { FlowChart } from './FlowChart'
@@ -57,6 +58,10 @@ function Overview({ data, isAdmin }: { data: Dashboard; isAdmin: boolean }) {
           </li>
         ))}
       </ul>
+      <p className="wrap-anywhere">
+        <strong className="tabular-nums">{formatMoney(data.stock_value)}</strong> em estoque, a
+        preço de custo.
+      </p>
 
       <section className="space-y-3">
         <h2 className="condensed text-2xl font-semibold">Precisa repor</h2>

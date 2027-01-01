@@ -69,6 +69,22 @@ test('a company registers, moves stock and brings in an operator', async ({ page
   await (await move(page, 'Ajuste', '8')).getByRole('button', { name: 'Registrar ajuste' }).click()
   await expect(page.getByText('Saldo: 8.')).toBeVisible()
 
+  // 8 unidades a R$ 1.500,00 cada.
+  await open(page, 'Início')
+  await expect(page.getByText(/R\$\s12\.000,00 em estoque/)).toBeVisible()
+
+  // O mesmo pedido enviado duas vezes registra uma movimentação só.
+  const [product] = (await (await page.request.get('/api/v1/products')).json()).items
+  const key = crypto.randomUUID()
+  const send = () =>
+    page.request.post('/api/v1/movements/in', {
+      headers: { Origin: new URL(page.url()).origin, 'Idempotency-Key': key },
+      data: { product_id: product.id, quantity: 1, reason: 'Envio repetido' },
+    })
+  const copies = await Promise.all([send(), send()])
+  const ids = await Promise.all(copies.map(async (copy) => (await copy.json()).id))
+  expect(ids[0]).toBe(ids[1])
+
   await open(page, 'Auditoria')
   await expect(page.getByRole('listitem').filter({ hasText: 'Ajustou o estoque' })).toBeVisible()
 

@@ -78,7 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_origins=settings.allowed_origins,
             allow_credentials=True,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
-            allow_headers=["Content-Type"],
+            allow_headers=["Content-Type", "Idempotency-Key"],
         )
     app.include_router(health_router, prefix="/api/v1")
     app.include_router(public_router, prefix="/api/v1")
