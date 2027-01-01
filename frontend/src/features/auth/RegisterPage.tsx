@@ -2,10 +2,12 @@ import { Link } from 'react-router'
 
 import { Field } from '../../components/Field'
 import { AuthForm } from './AuthForm'
+import { usePublicConfig } from './publicConfig'
 import { useRegister, type Registration } from './session'
 
 export function RegisterPage() {
   const register = useRegister()
+  const config = usePublicConfig().data
   return (
     <AuthForm
       title="Cadastrar empresa"
@@ -16,6 +18,17 @@ export function RegisterPage() {
       onSubmit={(values) => register.mutate(values as Registration)}
       footer={
         <>
+          {config?.registration_enabled === false && (
+            <p role="alert" className="mb-2 text-danger">
+              O cadastro está desativado no momento.
+            </p>
+          )}
+          {config?.retention_days && (
+            <p className="mb-2 border-l-4 border-structure pl-3">
+              Este é um projeto de demonstração: empresas de teste são apagadas após{' '}
+              {config.retention_days} dias. Não cadastre dados reais.
+            </p>
+          )}
           Já tem conta?{' '}
           <Link className="font-medium text-structure underline" to="/entrar">
             Entrar

@@ -43,6 +43,18 @@ class StrictPatch(StrictInput):
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
+
+# Endereços das contas de demonstração: ninguém mais pode cadastrá-los.
+DEMO_DOMAIN = "demo.example.com"
+
+
+def _not_reserved(email: str) -> str:
+    if email.endswith(f"@{DEMO_DOMAIN}"):
+        raise ValueError("reserved address")
+    return email
+
+
+NewEmail = Annotated[Email, AfterValidator(_not_reserved)]
 NewPassword = Annotated[str, Field(min_length=12, max_length=128)]
 
 

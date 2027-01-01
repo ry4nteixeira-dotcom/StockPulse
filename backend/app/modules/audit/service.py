@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
@@ -50,6 +51,7 @@ def record(
     entity_id: uuid.UUID,
     before: dict[str, Any] | None = None,
     after: dict[str, Any] | None = None,
+    created_at: datetime | None = None,
 ) -> None:
     """Adiciona o registro à transação da operação: os dois são gravados ou nenhum."""
     db.add(
@@ -62,5 +64,7 @@ def record(
             before=before,
             after=after,
             request_id=request_id_var.get(),
+            # Só a manutenção informa a data, ao montar a demonstração.
+            **({"created_at": created_at} if created_at else {}),
         )
     )

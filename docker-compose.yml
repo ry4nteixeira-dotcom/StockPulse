@@ -21,7 +21,8 @@ services:
 
   migrate:
     build: ./backend
-    command: ["alembic", "upgrade", "head"]
+    # Também recria a empresa de demonstração, só neste ambiente local.
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli reset-demo"]
     environment:
       MIGRATION_DATABASE_URL: postgresql+psycopg://stockpulse_owner:${OWNER_DB_PASSWORD}@db:5432/stockpulse
     depends_on:
@@ -32,6 +33,7 @@ services:
     build: ./backend
     environment:
       ENVIRONMENT: development
+      DEMO_ENABLED: "true"
       DATABASE_URL: postgresql+psycopg://stockpulse_app:${APP_DB_PASSWORD}@db:5432/stockpulse
       TRUSTED_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173","http://localhost:8000"]'
     ports:

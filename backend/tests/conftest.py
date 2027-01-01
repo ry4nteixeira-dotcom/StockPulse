@@ -1,5 +1,5 @@
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -82,10 +82,31 @@ def db(migrated_database: None, owner_engine: Engine) -> Engine:
     return owner_engine
 
 
+MakeApp = Callable[..., FastAPI]
+
+
+@pytest.fixture
+def make_app() -> Iterator[MakeApp]:
+    """Cria apps com outras opções e fecha as conexões de todos no fim do teste."""
+    apps: list[FastAPI] = []
+
+    def build(**overrides: object) -> FastAPI:
+        apps.append(create_app(make_settings(**overrides)))
+        return apps[-1]
+
+    yield build
+    for built in apps:
+        built.state.engine.dispose()
+
+
 @pytest.fixture
 def api_app(db: Engine) -> Iterator[FastAPI]:
     # Limites altos: estes testes criam várias contas a partir do mesmo endereço.
-    app = create_app(make_settings(register_attempts_per_ip=100, login_attempts_per_ip=1000))
+    app = create_app(
+        make_settings(
+            register_attempts_per_ip=100, login_attempts_per_ip=1000, writes_per_minute=1000
+        )
+    )
     yield app
     app.state.engine.dispose()
 

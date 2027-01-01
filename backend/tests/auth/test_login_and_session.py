@@ -5,9 +5,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from app.main import create_app
 from tests.auth_helpers import PASSWORD, browser, execute, login, register, rows
-from tests.conftest import make_settings
+from tests.conftest import MakeApp
 
 
 @pytest.fixture
@@ -79,8 +78,8 @@ def test_successful_login_clears_the_failure_count(registered: TestClient) -> No
         assert login(registered).status_code == 200
 
 
-def test_attempts_are_also_limited_per_ip(db: Engine) -> None:
-    with browser(create_app(make_settings(login_attempts_per_ip=3))) as client:
+def test_attempts_are_also_limited_per_ip(db: Engine, make_app: MakeApp) -> None:
+    with browser(make_app(login_attempts_per_ip=3)) as client:
         statuses = [login(client, email=f"u{i}@example.com").status_code for i in range(4)]
 
     assert statuses == [401, 401, 401, 429]
@@ -141,9 +140,8 @@ def test_writes_require_a_trusted_origin(
     assert rows(db, "SELECT 1 FROM companies") == []
 
 
-def test_development_cookie_works_over_plain_http(db: Engine) -> None:
-    settings = make_settings(environment="development", trusted_origins=["http://testserver"])
-    app = create_app(settings)
+def test_development_cookie_works_over_plain_http(db: Engine, make_app: MakeApp) -> None:
+    app = make_app(environment="development", trusted_origins=["http://testserver"])
     with TestClient(app, headers={"Origin": "http://testserver"}) as client:
         cookie = register(client).headers["set-cookie"]
         assert cookie.startswith("session=")

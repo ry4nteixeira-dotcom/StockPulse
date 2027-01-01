@@ -2,12 +2,14 @@ import { LogOut } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 
+import { usePublicConfig } from '../features/auth/publicConfig'
 import { useLogout, type Me } from '../features/auth/session'
 import { ROLE_LABELS } from '../features/users/api'
 import { navigationFor } from './navigation'
 
 export function Layout({ me }: { me: Me }) {
   const logout = useLogout()
+  const retention = usePublicConfig().data?.retention_days
   const content = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   const previous = useRef(pathname)
@@ -70,6 +72,13 @@ export function Layout({ me }: { me: Me }) {
           ))}
         </nav>
       </header>
+      {(me.company.is_demo || retention) && (
+        <p className="border-b border-ink/25 bg-sheet px-4 py-2 text-sm sm:px-6">
+          {me.company.is_demo
+            ? 'Demonstração: os dados são restaurados periodicamente. Usuários e senhas não mudam.'
+            : `Empresa de teste: será apagada ${retention} dias após o cadastro.`}
+        </p>
+      )}
       {logout.isError && (
         <p role="alert" className="bg-sheet px-6 py-2 text-danger">
           Não foi possível sair. Tente novamente.

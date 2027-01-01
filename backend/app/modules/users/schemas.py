@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.schemas import Email, Name, NewPassword, StrictInput, StrictPatch
+from app.core.schemas import Name, NewEmail, NewPassword, StrictInput, StrictPatch
 
 Role = Literal["admin", "operator"]
 
@@ -27,7 +27,7 @@ class AccountOut(UserOut):
 
 class UserCreateIn(StrictInput):
     name: Name
-    email: Email
+    email: NewEmail
     password: NewPassword
     role: Role
 

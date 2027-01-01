@@ -23,6 +23,14 @@ class Settings(BaseSettings):
     login_attempts_per_account: int = 5
     login_attempts_per_ip: int = 30
     register_attempts_per_ip: int = 3
+    # Escritas por usuário a cada minuto.
+    writes_per_minute: int = 60
+
+    demo_enabled: bool = False
+    # Prazo avisado às empresas de teste; quem apaga é `app.cli purge-expired`.
+    retention_days: int | None = None
+    # Quando definido, só o proxy do frontend fala com a API, e ele informa o IP do cliente.
+    proxy_secret: SecretStr | None = None
 
     @property
     def secure_cookies(self) -> bool:
@@ -43,4 +51,7 @@ class Settings(BaseSettings):
             raise ValueError("development password is not allowed in production")
         if self.environment == "production" and not self.trusted_origins:
             raise ValueError("TRUSTED_ORIGINS is required in production")
+        secret = self.proxy_secret.get_secret_value() if self.proxy_secret else ""
+        if self.environment == "production" and len(secret) < 32:
+            raise ValueError("PROXY_SECRET with at least 32 characters is required in production")
         return self

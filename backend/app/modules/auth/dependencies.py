@@ -1,3 +1,4 @@
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -5,7 +6,7 @@ from fastapi import Depends, Request
 from app.core.config import Settings
 from app.core.database import Db
 from app.core.errors import forbidden
-from app.modules.auth import service
+from app.modules.auth import service, throttle
 from app.modules.users.models import ADMIN
 
 
@@ -16,7 +17,20 @@ def session_cookie_name(settings: Settings) -> str:
 
 def current_auth(request: Request, db: Db) -> service.AuthContext:
     name = session_cookie_name(request.app.state.settings)
-    return service.authenticate(db, request.cookies.get(name))
+    auth = service.authenticate(db, request.cookies.get(name))
+    # Sair é sempre permitido, mesmo para quem estourou o limite de escritas.
+    writes = request.method not in ("GET", "HEAD", "OPTIONS")
+    if writes and not request.url.path.endswith("/auth/logout"):
+        state = request.app.state
+        # Devolve a conexão antes de pedir outra para o contador.
+        db.commit()
+        throttle.hit(
+            state.engine,
+            f"write:{auth.user.id}",
+            limit=state.settings.writes_per_minute,
+            window=timedelta(minutes=1),
+        )
+    return auth
 
 
 CurrentAuth = Annotated[service.AuthContext, Depends(current_auth)]

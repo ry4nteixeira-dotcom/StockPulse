@@ -35,7 +35,7 @@ export function AuthForm(props: AuthFormProps) {
             {props.pending ? props.pendingLabel : props.submitLabel}
           </Button>
         </form>
-        <p className="mt-6">{props.footer}</p>
+        <div className="mt-6">{props.footer}</div>
       </main>
     </div>
   )

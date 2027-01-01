@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opções da instalação (público) */
+        get: operations["public_config_api_v1_public_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -538,6 +555,15 @@ export interface components {
             /** Exits */
             exits: number;
         };
+        /** DemoAccountOut */
+        DemoAccountOut: {
+            /** Role */
+            role: string;
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -732,6 +758,15 @@ export interface components {
             /** Min Stock */
             min_stock?: number | null;
         };
+        /** PublicConfigOut */
+        PublicConfigOut: {
+            /** Registration Enabled */
+            registration_enabled: boolean;
+            /** Retention Days */
+            retention_days: number | null;
+            /** Demo */
+            demo: components["schemas"]["DemoAccountOut"][];
+        };
         /** RegisterIn */
         RegisterIn: {
             /** Company Name */
@@ -870,6 +905,26 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    public_config_api_v1_public_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConfigOut"];
                 };
             };
         };

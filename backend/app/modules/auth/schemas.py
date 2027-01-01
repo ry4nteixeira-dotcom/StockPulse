@@ -2,14 +2,14 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.schemas import Email, Name, NewPassword, StrictInput
+from app.core.schemas import Email, Name, NewEmail, NewPassword, StrictInput
 from app.modules.users.schemas import UserOut
 
 
 class RegisterIn(StrictInput):
     company_name: Name
     name: Name
-    email: Email
+    email: NewEmail
     password: NewPassword
 
 

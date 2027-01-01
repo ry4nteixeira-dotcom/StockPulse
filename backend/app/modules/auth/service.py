@@ -84,7 +84,7 @@ def change_password(
         )
     if user is None or not verify_password(user.password_hash, data.current_password):
         raise AppError(422, "wrong_password", "A senha atual está incorreta.")
-    throttle.clear(engine, key)
+    throttle.clear(db, key)
     user.password_hash = hash_password(data.new_password)
     end_sessions(db, user.id)
     audit.record(
@@ -166,7 +166,7 @@ def login(
         raise AppError(401, "invalid_credentials", "E-mail ou senha incorretos.")
 
     company = db.get_one(Company, user.company_id)
-    throttle.clear(engine, account_key)
+    throttle.clear(db, account_key)
     audit.record(
         db,
         company_id=company.id,

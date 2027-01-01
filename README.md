@@ -3,9 +3,8 @@
 Gestão de estoque para pequenos negócios. Projeto de portfólio com FastAPI,
 PostgreSQL e React.
 
-> **Situação:** em construção. Concluídas as fases 0 a 5. Faltam dados de
-> demonstração, limpeza automática e publicação. O plano está em
-> [docs/documento-mestre.md](docs/documento-mestre.md).
+> **Situação:** em construção. Concluídas as fases 0 a 6. Falta publicar. O plano
+> está em [docs/documento-mestre.md](docs/documento-mestre.md).
 
 ## O que já funciona
 
@@ -41,6 +40,9 @@ docker compose up --build
 | Aplicação | http://localhost:5173 |
 | Documentação da API | http://localhost:8000/api/docs |
 
+Ao subir, o Compose cria uma empresa de demonstração; a tela de login traz os
+botões para entrar nela como administrador ou operador.
+
 O script que cria os papéis do banco só roda quando o volume é criado. Para
 recomeçar do zero (apaga os dados locais): `docker compose down -v`.
 
@@ -57,8 +59,24 @@ recomeçar do zero (apaga os dados locais): `docker compose down -v`.
 | `TRUSTED_ORIGINS` | API | Lista JSON de origens do frontend aceitas em escritas; obrigatória em produção |
 | `REGISTRATION_ENABLED` | API | Liga ou desliga o cadastro público (padrão `true`) |
 | `MAX_COMPANIES_PER_DAY` | API | Teto diário de novas empresas (padrão 20) |
+| `WRITES_PER_MINUTE` | API | Escritas por usuário a cada minuto (padrão 60) |
+| `DEMO_ENABLED` | API | Mostra as contas de demonstração no login (padrão `false`) |
+| `RETENTION_DAYS` | API | Prazo avisado às empresas de teste; vazio não avisa |
+| `PROXY_SECRET` | API e proxy | Segredo do proxy do frontend; obrigatório em produção |
 | `ALLOWED_ORIGINS` | API | Lista JSON de origens CORS; vazia por padrão, `*` é recusado |
 | `API_PROXY_TARGET` | Vite | Endereço da API para o proxy de `/api` |
+
+## Manutenção
+
+Rodam fora da API, com o papel dono do banco:
+
+```bash
+docker compose run --rm migrate python -m app.cli reset-demo
+docker compose run --rm migrate python -m app.cli purge-expired --days 7
+docker compose run --rm migrate python -m app.cli reset-password pessoa@empresa.com
+```
+
+`purge-expired` apaga de vez as empresas de teste mais antigas que o prazo.
 
 ## Testes e qualidade
 
@@ -84,6 +102,5 @@ Depois de mudar rotas ou schemas, regenere os tipos do frontend com
 
 - Não há verificação de e-mail nem recuperação de senha por e-mail.
 - O cadastro revela se um e-mail já existe; o limite por IP reduz a enumeração.
-- Atrás de um proxy, o limite por IP ainda enxerga o endereço do proxy. Isso será
-  tratado na publicação.
-- Não há limite de requisições nas escritas autenticadas nem de itens por empresa.
+- Não há teto de itens por empresa: o volume é contido pelo limite de escritas por
+  minuto e pela limpeza periódica.

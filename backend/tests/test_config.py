@@ -39,3 +39,17 @@ def test_production_requires_trusted_origins() -> None:
 
     with pytest.raises(ValidationError, match="TRUSTED_ORIGINS"):
         make_settings(environment="production", database_url=url, trusted_origins=[])
+
+
+def test_production_requires_a_strong_proxy_secret() -> None:
+    url = "postgresql+psycopg://stockpulse_app:a-long-random-value@db.example:5432/stockpulse"
+    base: dict[str, object] = {
+        "environment": "production",
+        "database_url": url,
+        "trusted_origins": ["https://stockpulse.example"],
+    }
+
+    for secret in (None, "short"):
+        with pytest.raises(ValidationError, match="PROXY_SECRET"):
+            make_settings(**base, proxy_secret=secret)
+    assert make_settings(**base, proxy_secret="x" * 32).proxy_secret is not None

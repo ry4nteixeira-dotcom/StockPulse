@@ -5,10 +5,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from app.main import create_app
 from app.modules.audit import service as audit
 from tests.auth_helpers import PASSWORD, browser, register, registration, rows
-from tests.conftest import make_settings
+from tests.conftest import MakeApp
 
 
 def test_register_creates_company_admin_and_session(client: TestClient) -> None:
@@ -110,23 +109,23 @@ def test_audit_failure_undoes_the_whole_registration(
         assert rows(db, f"SELECT 1 FROM {table}") == []
 
 
-def test_registration_can_be_switched_off(db: Engine) -> None:
-    with browser(create_app(make_settings(registration_enabled=False))) as client:
+def test_registration_can_be_switched_off(db: Engine, make_app: MakeApp) -> None:
+    with browser(make_app(registration_enabled=False)) as client:
         response = register(client)
 
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "registration_disabled"
 
 
-def test_registration_is_limited_per_ip(db: Engine) -> None:
-    with browser(create_app(make_settings(register_attempts_per_ip=2))) as client:
+def test_registration_is_limited_per_ip(db: Engine, make_app: MakeApp) -> None:
+    with browser(make_app(register_attempts_per_ip=2)) as client:
         statuses = [register(client, email=f"u{i}@example.com").status_code for i in range(3)]
 
     assert statuses == [201, 201, 429]
 
 
-def test_registration_has_a_daily_cap(db: Engine) -> None:
-    with browser(create_app(make_settings(max_companies_per_day=1))) as client:
+def test_registration_has_a_daily_cap(db: Engine, make_app: MakeApp) -> None:
+    with browser(make_app(max_companies_per_day=1)) as client:
         register(client)
         response = register(client, email="bia@example.com")
 

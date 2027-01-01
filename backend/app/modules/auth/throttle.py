@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import Engine, case, delete
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.security import sha256
@@ -27,6 +28,6 @@ def hit(engine: Engine, key: str, *, limit: int, window: timedelta) -> None:
         raise AppError(429, "too_many_attempts", "Muitas tentativas. Aguarde e tente novamente.")
 
 
-def clear(engine: Engine, key: str) -> None:
-    with engine.begin() as connection:
-        connection.execute(delete(AuthThrottle).where(AuthThrottle.key_hash == sha256(key)))
+def clear(db: Session, key: str) -> None:
+    # Na transação da requisição: abrir outra conexão aqui poderia esgotar o pool.
+    db.execute(delete(AuthThrottle).where(AuthThrottle.key_hash == sha256(key)))

@@ -5,14 +5,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from app.main import create_app
 from tests.auth_helpers import browser
-from tests.conftest import make_settings
+from tests.conftest import MakeApp
 
 
 @pytest.fixture
-def auth_app(db: Engine) -> FastAPI:
-    return create_app(make_settings())
+def auth_app(db: Engine, make_app: MakeApp) -> FastAPI:
+    return make_app()
 
 
 @pytest.fixture

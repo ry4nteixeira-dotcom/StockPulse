@@ -12,6 +12,7 @@ PUBLIC, SIGNED_IN, ADMIN = "public", "signed_in", "admin"
 
 MATRIX = {
     ("get", "/api/v1/health"): PUBLIC,
+    ("get", "/api/v1/public-config"): PUBLIC,
     ("post", "/api/v1/auth/register"): PUBLIC,
     ("post", "/api/v1/auth/login"): PUBLIC,
     ("get", "/api/v1/auth/me"): SIGNED_IN,
