@@ -37,6 +37,7 @@ responsável e justificativa, e toda alteração fica na auditoria.
 
 - Cada empresa se cadastra e só enxerga os próprios dados.
 - Administradores gerenciam a equipe; operadores consultam e registram entradas e saídas.
+- Quem recebe uma senha criada por outra pessoa precisa trocá-la no primeiro acesso.
 - Produtos com SKU único por empresa, categorias, busca, filtros e aviso de reposição.
 - Entrada, saída e ajuste por contagem, sem saldo negativo, com ficha de estoque.
 - Auditoria gravada na mesma transação de cada alteração, com tela de consulta.
@@ -126,6 +127,15 @@ cd ../frontend
 npm ci
 npm test
 npm run build
+```
+
+O teste de ponta a ponta roda no navegador, contra a aplicação no ar
+(`docker compose up`):
+
+```bash
+cd frontend
+npx playwright install chromium   # só na primeira vez
+npm run e2e
 ```
 
 Depois de mudar rotas ou schemas, regenere os tipos do frontend com
