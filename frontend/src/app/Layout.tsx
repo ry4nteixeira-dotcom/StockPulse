@@ -30,9 +30,11 @@ export function Layout({ me }: { me: Me }) {
       </a>
       <header className="bg-ink text-sheet">
         <div className="flex items-center justify-between gap-3 px-4 py-2 sm:px-6">
-          <div className="flex min-w-0 items-baseline gap-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
             <p className="condensed text-2xl font-bold">StockPulse</p>
-            <p className="truncate text-sheet/80">{me.company.name}</p>
+            <p className="line-clamp-2 min-w-0 text-sm wrap-anywhere text-sheet/80 sm:text-base">
+              {me.company.name}
+            </p>
           </div>
           <div className="flex items-center gap-4">
             <p className="hidden max-w-64 truncate text-sm sm:block">

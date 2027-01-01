@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # para saber qual commit está publicado
 
 concurrency:
   group: publish # nunca junto com uma publicação
@@ -24,8 +25,21 @@ jobs:
       run:
         working-directory: backend
     steps:
+      # O código precisa combinar com o banco publicado, não com o último push.
+      - name: Descobrir o commit publicado
+        id: published
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/runs"
+          sha=$(gh api "$runs?status=success&branch=main&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')
+          test -n "$sha" || { echo "Nenhuma publicação bem-sucedida."; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ steps.published.outputs.sha }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:

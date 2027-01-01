@@ -1,4 +1,8 @@
-from sqlalchemy import Engine
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from sqlalchemy import Engine, text
 
 from tests.auth_helpers import rows
 from tests.world import World, add_category, add_product
@@ -45,3 +49,22 @@ def test_category_with_products_cannot_be_deleted(world: World) -> None:
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "category_in_use"
     assert world.admin.get("/api/v1/categories").json()["total"] == 1
+
+
+@pytest.mark.parametrize(("method", "body"), [("PATCH", {"name": "Fixadores"}), ("DELETE", None)])
+def test_category_deleted_by_someone_else_meanwhile_is_not_found(
+    world: World, db: Engine, method: str, body: dict[str, str] | None
+) -> None:
+    category = add_category(world.admin)
+
+    with ThreadPoolExecutor(1) as pool:
+        with db.begin() as other_admin:
+            other_admin.execute(text(f"DELETE FROM categories WHERE id = '{category}'"))
+            pending = pool.submit(
+                world.admin.request, method, f"/api/v1/categories/{category}", json=body
+            )
+            time.sleep(0.5)  # a requisição fica esperando a exclusão terminar
+        response = pending.result()
+
+    assert response.status_code == 404
+    assert actions(db) == ["category.created"]

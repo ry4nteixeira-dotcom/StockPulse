@@ -2,9 +2,10 @@ from collections.abc import Iterator
 
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 
 from app import maintenance
-from tests.auth_helpers import browser, register, rows
+from tests.auth_helpers import browser, login, register, rows
 from tests.conftest import MakeApp
 
 
@@ -119,3 +120,26 @@ def test_demo_addresses_are_reserved(db: Engine, make_app: MakeApp) -> None:
     )
     assert response.status_code == 422
     assert len(rows(db, "SELECT id FROM users")) == 1
+
+
+def test_demo_visitors_do_not_share_one_write_limit(
+    db: Engine, owner_engine: Engine, make_app: MakeApp
+) -> None:
+    """Todos entram com a mesma conta: um visitante não pode travar os outros."""
+    with Session(owner_engine) as owner:
+        maintenance.reset_demo(owner)
+        owner.commit()
+    app = make_app(proxy_secret=SECRET, writes_per_minute=1)
+
+    def visitor(address: str) -> TestClient:
+        client = browser(app)
+        client.headers.update({"X-Proxy-Secret": SECRET, "X-Client-IP": address})
+        account = maintenance.DEMO_ACCOUNTS[0]
+        assert login(client, account.email, maintenance.DEMO_PASSWORD).status_code == 200
+        return client
+
+    first, second = visitor("203.0.113.1"), visitor("203.0.113.2")
+
+    assert first.post("/api/v1/categories", json={"name": "Um"}).status_code == 201
+    assert first.post("/api/v1/categories", json={"name": "Dois"}).status_code == 429
+    assert second.post("/api/v1/categories", json={"name": "Três"}).status_code == 201

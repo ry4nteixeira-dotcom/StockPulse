@@ -86,7 +86,8 @@ endereço público.
 
 Depois que der certo, crie a variável **de repositório** `PUBLISHED` com o valor `true`.
 Ela liga a manutenção diária, que restaura a demonstração e apaga empresas de teste com
-mais de 7 dias. Rode-a uma vez à mão para conferir. Não exija aprovação manual no ambiente
+mais de 7 dias. Ela roda o código do último commit publicado, mesmo que o `main` já esteja
+adiante. Rode-a uma vez à mão para conferir. Não exija aprovação manual no ambiente
 `production`, ou a rotina ficará esperando por você.
 
 O GitHub desativa agendamentos de repositórios sem atividade por 60 dias; se acontecer,

@@ -24,9 +24,13 @@ def current_auth(request: Request, db: Db) -> service.AuthContext:
         state = request.app.state
         # Devolve a conexão antes de pedir outra para o contador.
         db.commit()
+        key = f"write:{auth.user.id}"
+        if auth.company.is_demo and request.client:
+            # Os visitantes dividem a conta da demonstração; o limite é de cada um.
+            key += f":{request.client.host}"
         throttle.hit(
             state.engine,
-            f"write:{auth.user.id}",
+            key,
             limit=state.settings.writes_per_minute,
             window=timedelta(minutes=1),
         )
