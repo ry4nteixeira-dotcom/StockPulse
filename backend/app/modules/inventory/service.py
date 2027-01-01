@@ -4,6 +4,7 @@ import uuid
 from collections.abc import Callable
 
 from sqlalchemy import Select, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -21,20 +22,42 @@ from app.modules.users.models import User
 _AUDIT_ACTIONS = {"in": "stock.in", "out": "stock.out", "adjustment": "stock.adjusted"}
 
 
-def register_entry(db: Session, auth: AuthContext, data: MovementIn) -> MovementOut:
-    return _move(db, auth, data.product_id, "in", data.reason, lambda stock: data.quantity)
+def register_entry(
+    db: Session, auth: AuthContext, data: MovementIn, key: uuid.UUID | None = None
+) -> MovementOut:
+    return _move(
+        db,
+        auth,
+        data,
+        "in",
+        lambda stock: data.quantity,
+        key,
+        lambda done: done.quantity_delta == data.quantity,
+    )
 
 
-def register_exit(db: Session, auth: AuthContext, data: MovementIn) -> MovementOut:
+def register_exit(
+    db: Session, auth: AuthContext, data: MovementIn, key: uuid.UUID | None = None
+) -> MovementOut:
     def delta(stock: int) -> int:
         if data.quantity > stock:
             raise AppError(409, "insufficient_stock", f"Saldo insuficiente: há {stock} em estoque.")
         return -data.quantity
 
-    return _move(db, auth, data.product_id, "out", data.reason, delta)
+    return _move(
+        db,
+        auth,
+        data,
+        "out",
+        delta,
+        key,
+        lambda done: done.quantity_delta == -data.quantity,
+    )
 
 
-def register_adjustment(db: Session, auth: AuthContext, data: AdjustmentIn) -> MovementOut:
+def register_adjustment(
+    db: Session, auth: AuthContext, data: AdjustmentIn, key: uuid.UUID | None = None
+) -> MovementOut:
     def delta(stock: int) -> int:
         if stock != data.expected_stock:
             raise AppError(
@@ -48,7 +71,15 @@ def register_adjustment(db: Session, auth: AuthContext, data: AdjustmentIn) -> M
             )
         return data.counted_quantity - stock
 
-    return _move(db, auth, data.product_id, "adjustment", data.reason, delta)
+    return _move(
+        db,
+        auth,
+        data,
+        "adjustment",
+        delta,
+        key,
+        lambda done: done.stock_after == data.counted_quantity,
+    )
 
 
 def list_movements(
@@ -71,15 +102,36 @@ def list_movements(
     return [_out(*row) for row in rows], count_rows(db, statement)
 
 
+def _key_reused() -> AppError:
+    return AppError(409, "idempotency_key_reused", "Este envio já foi usado em outra movimentação.")
+
+
 def _move(
     db: Session,
     auth: AuthContext,
-    product_id: uuid.UUID,
+    data: MovementIn | AdjustmentIn,
     movement_type: MovementType,
-    reason: str,
     delta_for: Callable[[int], int],
+    key: uuid.UUID | None,
+    same_quantity: Callable[[StockMovement], bool],
 ) -> MovementOut:
-    product = lock_product(db, auth, product_id)
+    # O bloqueio vem antes da busca pela chave: uma cópia simultânea espera a primeira.
+    product = lock_product(db, auth, data.product_id)
+    if key:
+        found = db.execute(
+            _movements(auth).where(StockMovement.idempotency_key == key)
+        ).one_or_none()
+        if found:
+            done = found[0]
+            same = (done.product_id, done.type, done.user_id, done.reason) == (
+                product.id,
+                movement_type,
+                auth.user.id,
+                data.reason,
+            )
+            if not (same and same_quantity(done)):
+                raise _key_reused()
+            return _out(*found)
     if not product.is_active:
         raise AppError(409, "product_inactive", "Este produto está desativado.")
     before = product.current_stock
@@ -97,10 +149,17 @@ def _move(
         quantity_delta=delta,
         stock_before=before,
         stock_after=after,
-        reason=reason,
+        reason=data.reason,
+        idempotency_key=key,
     )
     db.add(movement)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError as error:
+        # A mesma chave usada ao mesmo tempo em outro produto.
+        if "uq_stock_movements_company_id_idempotency_key" not in str(error.orig):
+            raise
+        raise _key_reused() from error
     audit.record(
         db,
         company_id=auth.company.id,

@@ -440,6 +440,8 @@ export interface components {
              * @enum {string}
              */
             role: "admin" | "operator";
+            /** Must Change Password */
+            must_change_password: boolean;
             /** Is Active */
             is_active: boolean;
             /**
@@ -538,6 +540,8 @@ export interface components {
             low_stock: number;
             /** Out Of Stock */
             out_of_stock: number;
+            /** Stock Value */
+            stock_value: string;
             /** Daily */
             daily: components["schemas"]["DayOut"][];
             /** Recent Movements */
@@ -762,6 +766,8 @@ export interface components {
         PublicConfigOut: {
             /** Registration Enabled */
             registration_enabled: boolean;
+            /** Turnstile Site Key */
+            turnstile_site_key: string | null;
             /** Retention Days */
             retention_days: number | null;
             /** Demo */
@@ -780,6 +786,8 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+            /** Captcha Token */
+            captcha_token?: string | null;
         };
         /** SummaryItem */
         SummaryItem: {
@@ -855,6 +863,8 @@ export interface components {
              * @enum {string}
              */
             role: "admin" | "operator";
+            /** Must Change Password */
+            must_change_password: boolean;
         };
         /** UserUpdateIn */
         UserUpdateIn: {
@@ -1561,7 +1571,9 @@ export interface operations {
     register_entry_api_v1_movements_in_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1594,7 +1606,9 @@ export interface operations {
     register_exit_api_v1_movements_out_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1627,7 +1641,9 @@ export interface operations {
     register_adjustment_api_v1_movements_adjustment_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

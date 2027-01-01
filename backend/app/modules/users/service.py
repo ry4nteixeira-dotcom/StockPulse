@@ -30,6 +30,7 @@ def create_user(db: Session, auth: auth_service.AuthContext, data: UserCreateIn)
         email=data.email,
         password_hash=hash_password(data.password),
         role=data.role,
+        must_change_password=True,
     )
     db.add(user)
     try:
@@ -107,6 +108,7 @@ def reset_password(
             409, "use_change_password", "Para trocar a sua senha, use a tela Minha conta."
         )
     user.password_hash = hash_password(data.password)
+    user.must_change_password = True
     auth_service.end_sessions(db, user.id)
     _record(db, auth, "user.password_reset", user)
 

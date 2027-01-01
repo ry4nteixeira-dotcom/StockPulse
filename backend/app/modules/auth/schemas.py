@@ -11,6 +11,8 @@ class RegisterIn(StrictInput):
     name: Name
     email: NewEmail
     password: NewPassword
+    # Enviado quando o cadastro usa o Turnstile.
+    captcha_token: str | None = Field(default=None, max_length=2048)
 
 
 class LoginIn(StrictInput):

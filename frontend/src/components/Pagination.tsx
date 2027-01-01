@@ -12,7 +12,7 @@ export function Pagination({ page, pageSize, total, onChange }: PaginationProps)
   if (pages === 1 && page === 1) return null
   return (
     <nav aria-label="Páginas" className="mt-4 flex items-center gap-3">
-      <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(Math.min(page - 1, pages))}>
         Anterior
       </Button>
       <p className="tabular-nums">

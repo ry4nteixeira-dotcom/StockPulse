@@ -16,6 +16,7 @@ class UserOut(BaseModel):
     name: str
     email: str
     role: Role
+    must_change_password: bool
 
 
 class AccountOut(UserOut):

@@ -35,7 +35,7 @@ export function Loading({ children = 'Carregando…' }: { children?: string }) {
 /** Sempre no documento, para o leitor de tela anunciar quando o texto chegar. */
 export function Success({ message }: { message: string }) {
   return (
-    <div role="status">
+    <div role="status" className="wrap-anywhere">
       {message && <p className="border-l-4 border-structure pl-3">{message}</p>}
     </div>
   )

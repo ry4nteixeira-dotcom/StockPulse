@@ -9,6 +9,7 @@ flowchart LR
   W -->|/api, segredo e IP do cliente| A[FastAPI no Render]
   A -->|stockpulse_app| D[(PostgreSQL no Neon)]
   G[GitHub Actions] -->|stockpulse_owner: migrações e manutenção| D
+  A -.->|cadastro, se configurado| T[Cloudflare Turnstile]
 ```
 
 No ambiente local, o proxy do Vite ocupa o lugar do Worker.
@@ -58,7 +59,8 @@ erDiagram
     uuid company_id FK
     text email UK
     text role
-    bool is_active }
+    bool is_active
+    bool must_change_password }
   sessions { uuid id PK
     uuid user_id FK
     text token_hash UK
@@ -81,7 +83,8 @@ erDiagram
     int quantity_delta
     int stock_before
     int stock_after
-    text reason }
+    text reason
+    uuid idempotency_key }
   audit_logs { uuid id PK
     uuid company_id FK
     uuid actor_user_id FK
@@ -97,6 +100,7 @@ O banco garante sozinho:
 - SKU único por empresa; e-mail único no sistema.
 - Saldo, mínimo e custo nunca negativos; `stock_after = stock_before + quantity_delta`.
 - Movimentação, produto, categoria e autor sempre da mesma empresa (chaves compostas).
+- Uma chave de idempotência registra no máximo uma movimentação por empresa.
 - `stockpulse_app` não altera nem apaga auditoria e movimentações.
 
 ## Decisões

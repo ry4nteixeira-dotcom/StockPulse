@@ -6,6 +6,7 @@ import { ErrorNotice } from '../../components/Feedback'
 import { Field } from '../../components/Field'
 import { formValues } from '../../lib/form'
 import { ApiError, api } from '../../lib/http'
+import { requestKeys } from '../../lib/requestKeys'
 import { previewStock, type MovementType } from '../../lib/stock'
 import type { Product } from '../catalog/api'
 import { TYPE_LABELS, useRegisterMovement, type Movement } from './api'
@@ -26,6 +27,7 @@ interface MovementDialogProps {
 
 export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDialogProps) {
   const register = useRegisterMovement()
+  const [keyFor] = useState(() => requestKeys())
   const [type, setType] = useState<MovementType>('in')
   const [quantity, setQuantity] = useState('')
   // O saldo que está na tela, enviado no ajuste para detectar mudança.
@@ -46,7 +48,7 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
         ? { ...base, counted_quantity: Number(quantity), expected_stock: balance }
         : { ...base, quantity: Number(quantity) }
     register.mutate(
-      { type, body },
+      { type, body, key: keyFor({ type, body }) },
       {
         onSuccess: done,
         onError: (error) => {

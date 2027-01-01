@@ -34,6 +34,8 @@ services:
     environment:
       ENVIRONMENT: development
       DEMO_ENABLED: "true"
+      # Só neste ambiente: o teste de ponta a ponta cadastra uma empresa a cada execução.
+      REGISTER_ATTEMPTS_PER_IP: "30"
       DATABASE_URL: postgresql+psycopg://stockpulse_app:${APP_DB_PASSWORD}@db:5432/stockpulse
       TRUSTED_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173","http://localhost:8000"]'
     ports:

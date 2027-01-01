@@ -53,3 +53,28 @@ def test_production_requires_a_strong_proxy_secret() -> None:
         with pytest.raises(ValidationError, match="PROXY_SECRET"):
             make_settings(**base, proxy_secret=secret)
     assert make_settings(**base, proxy_secret="x" * 32).proxy_secret is not None
+
+
+@pytest.mark.parametrize("only", ["turnstile_site_key", "turnstile_secret_key"])
+def test_turnstile_needs_both_keys(only: str) -> None:
+    with pytest.raises(ValidationError, match="TURNSTILE"):
+        make_settings(**{only: "some-key"})
+
+
+def test_blank_turnstile_keys_mean_disabled() -> None:
+    settings = make_settings(turnstile_site_key="", turnstile_secret_key="")
+
+    assert (settings.turnstile_site_key, settings.turnstile_secret_key) == (None, None)
+
+
+def test_production_refuses_the_public_turnstile_test_secret() -> None:
+    url = "postgresql+psycopg://stockpulse_app:a-long-random-value@db.example:5432/stockpulse"
+
+    with pytest.raises(ValidationError, match="test key"):
+        make_settings(
+            environment="production",
+            database_url=url,
+            proxy_secret="x" * 32,
+            turnstile_site_key="1x00000000000000000000AA",
+            turnstile_secret_key="1x0000000000000000000000000000000AA",
+        )

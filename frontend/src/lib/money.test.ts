@@ -15,6 +15,12 @@ describe('money', () => {
     expect(parseMoney('')).toBe('0')
   })
 
+  // Sem isto, a API lê "1.500" como um real e cinquenta centavos.
+  it('reads dots followed by three digits as thousands', () => {
+    expect(parseMoney('1.500')).toBe('1500')
+    expect(parseMoney('12.000.000')).toBe('12000000')
+  })
+
   it('fills the input with a comma', () => {
     expect(toMoneyInput('12.50')).toBe('12,50')
   })

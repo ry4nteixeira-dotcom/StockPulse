@@ -12,26 +12,85 @@ Nenhum dos valores abaixo vai para o repositório.
 
 1. Crie um projeto com PostgreSQL 17, na região **AWS US West (Oregon)**, a mesma da API.
 2. Anote o host da conexão **direta** (sem `-pooler`), o usuário e a senha.
-3. Gere duas senhas, uma para cada papel:
+3. Crie duas senhas, uma para cada papel: **32 caracteres ou mais, só letras e números**,
+   diferentes entre si. O gerador do seu gerenciador de senhas serve. Símbolos quebrariam o
+   endereço de conexão.
+4. Crie os papéis e o banco (uma única vez), pelo navegador **ou** com Docker.
 
-   ```bash
-   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
-   ```
+### Pelo editor SQL do Neon
 
-4. Crie os papéis e o banco (uma única vez), na raiz do repositório:
+No painel, abra **SQL Editor**. Rode um bloco de cada vez, no banco indicado. O editor
+guarda um histórico do que foi executado, inclusive as senhas do primeiro bloco: não
+compartilhe o acesso a esse projeto.
 
-   ```bash
-   read -rsp "Senha do usuário do Neon: " PGPASSWORD; echo
-   read -rsp "Senha para stockpulse_owner: " OWNER_DB_PASSWORD; echo
-   read -rsp "Senha para stockpulse_app: " APP_DB_PASSWORD; echo
-   export PGPASSWORD OWNER_DB_PASSWORD APP_DB_PASSWORD
+**Bloco 1**, no banco `neondb` (o que vem selecionado). Troque `SENHA_DO_OWNER` e
+`SENHA_DO_APP` pelas suas, mantendo as aspas:
 
-   docker run --rm -v "$PWD/docker/postgres:/scripts:ro" \
-     -e PGPASSWORD -e OWNER_DB_PASSWORD -e APP_DB_PASSWORD \
-     -e PGHOST=SEU-HOST.neon.tech -e PGSSLMODE=require \
-     -e POSTGRES_USER=SEU-USUARIO -e DATABASES=stockpulse \
-     postgres:17-alpine sh /scripts/init.sh
-   ```
+```sql
+DO $$
+DECLARE
+  owner_password text := 'SENHA_DO_OWNER';
+  app_password text := 'SENHA_DO_APP';
+BEGIN
+  IF owner_password !~ '^[A-Za-z0-9]{32,}$' OR app_password !~ '^[A-Za-z0-9]{32,}$'
+     OR owner_password = app_password THEN
+    RAISE EXCEPTION 'Troque as duas senhas: 32 ou mais letras e números, diferentes entre si';
+  END IF;
+  EXECUTE format('CREATE ROLE stockpulse_owner LOGIN PASSWORD %L', owner_password);
+  EXECUTE format('CREATE ROLE stockpulse_app LOGIN PASSWORD %L', app_password);
+  EXECUTE 'GRANT stockpulse_owner TO CURRENT_USER WITH SET TRUE, INHERIT TRUE';
+END $$;
+```
+
+**Bloco 2**, ainda no `neondb`, sozinho:
+
+```sql
+CREATE DATABASE stockpulse OWNER stockpulse_owner;
+```
+
+**Bloco 3**: troque o banco selecionado no editor para **`stockpulse`** e rode:
+
+```sql
+REVOKE ALL ON DATABASE stockpulse FROM PUBLIC;
+GRANT CONNECT ON DATABASE stockpulse TO stockpulse_app;
+ALTER SCHEMA public OWNER TO stockpulse_owner;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO stockpulse_app;
+```
+
+**Conferência**, no mesmo banco:
+
+```sql
+SELECT
+  current_database() = 'stockpulse' AS banco_certo,
+  has_database_privilege('stockpulse_app', current_database(), 'CONNECT') AS api_conecta,
+  has_schema_privilege('stockpulse_app', 'public', 'USAGE') AS api_usa_o_esquema,
+  NOT has_schema_privilege('stockpulse_app', 'public', 'CREATE') AS api_nao_cria_tabelas,
+  (SELECT pg_get_userbyid(nspowner) = 'stockpulse_owner'
+     FROM pg_namespace WHERE nspname = 'public') AS dono_certo,
+  NOT EXISTS (SELECT 1 FROM pg_auth_members
+     WHERE member = 'stockpulse_app'::regrole) AS api_sem_papeis_extras;
+```
+
+As seis colunas precisam mostrar `true`. As tabelas são criadas depois, pelo workflow
+**Publicar**.
+
+### Com Docker
+
+Na raiz do repositório:
+
+```bash
+read -rsp "Senha do usuário do Neon: " PGPASSWORD; echo
+read -rsp "Senha para stockpulse_owner: " OWNER_DB_PASSWORD; echo
+read -rsp "Senha para stockpulse_app: " APP_DB_PASSWORD; echo
+export PGPASSWORD OWNER_DB_PASSWORD APP_DB_PASSWORD
+
+docker run --rm -v "$PWD/docker/postgres:/scripts:ro" \
+  -e PGPASSWORD -e OWNER_DB_PASSWORD -e APP_DB_PASSWORD \
+  -e PGHOST=SEU-HOST.neon.tech -e PGSSLMODE=require \
+  -e POSTGRES_USER=SEU-USUARIO -e DATABASES=stockpulse \
+  postgres:17-alpine sh /scripts/init.sh
+```
 
 As duas conexões que você vai usar:
 
@@ -44,7 +103,8 @@ postgresql+psycopg://stockpulse_app:SENHA@SEU-HOST.neon.tech/stockpulse?sslmode=
 
 - O endereço do site é `https://stockpulse.SEU-SUBDOMINIO.workers.dev`. O subdomínio
   aparece no painel da Cloudflare, em *Workers & Pages*.
-- Gere o `PROXY_SECRET` com o mesmo comando do item 1.3. Ele vai no Render **e** no GitHub.
+- Gere o `PROXY_SECRET` do mesmo jeito que as senhas do item 1.3. Ele vai no Render **e** no
+  GitHub.
 
 ## 3. API (Render)
 
@@ -58,6 +118,14 @@ postgresql+psycopg://stockpulse_app:SENHA@SEU-HOST.neon.tech/stockpulse?sslmode=
    | `PROXY_SECRET` | o segredo do item 2 |
 
 3. Em *Settings*, copie o **Deploy Hook**. Anote também o endereço `https://….onrender.com`.
+
+### Verificação anti-robô no cadastro (opcional)
+
+No painel da Cloudflare, em *Turnstile*, crie um widget com o endereço do site
+(`stockpulse.SEU-SUBDOMINIO.workers.dev`, sem `https://`). No Render, em *Environment*,
+adicione `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` com os dois valores. Sem eles o
+cadastro funciona sem a verificação; as chaves de teste da Cloudflare são recusadas em
+produção.
 
 ## 4. Token da Cloudflare
 
@@ -86,7 +154,8 @@ endereço público.
 
 Depois que der certo, crie a variável **de repositório** `PUBLISHED` com o valor `true`.
 Ela liga a manutenção diária, que restaura a demonstração e apaga empresas de teste com
-mais de 7 dias. Rode-a uma vez à mão para conferir. Não exija aprovação manual no ambiente
+mais de 7 dias. Ela roda o código do último commit publicado, mesmo que o `main` já esteja
+adiante. Rode-a uma vez à mão para conferir. Não exija aprovação manual no ambiente
 `production`, ou a rotina ficará esperando por você.
 
 O GitHub desativa agendamentos de repositórios sem atividade por 60 dias; se acontecer,
@@ -109,6 +178,7 @@ reative em *Actions*.
 | "A publicação ainda não foi configurada" | `API_ORIGIN` ou `PROXY_SECRET` vazios no GitHub |
 | Toda chamada responde `403` "Acesso não permitido" | `PROXY_SECRET` diferente entre Render e GitHub |
 | Só gravar falha, com `403` | `TRUSTED_ORIGINS` não é exatamente o endereço do site |
+| Cadastro responde "Não foi possível confirmar agora" | A API não alcançou o Turnstile; a chave secreta pode ser tirada enquanto isso |
 | Primeiro acesso demora | O plano gratuito do Render suspende o serviço ocioso |
 | API não inicia | Veja o log: produção exige senhas próprias, origens e segredo |
 

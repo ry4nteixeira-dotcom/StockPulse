@@ -25,8 +25,9 @@ React). **Não é produto comercial nem ERP.** Plano completo:
 categorias; entrada, saída e ajuste; alertas de estoque baixo; auditoria; dashboard;
 relatórios por período e produto; Docker, CI, seed, demo com reset, deploy.
 
-**P1, só após a fase 6 e com aprovação:** Turnstile, troca obrigatória de senha,
-chave de idempotência, valor em estoque, teste E2E.
+**P1 (aprovados, feitos):** troca obrigatória de senha, chave de idempotência, valor em
+estoque, teste E2E e Turnstile no cadastro (opcional, desligado sem as chaves). Com os
+critérios atendidos, o escopo está congelado: só correções.
 
 **Fora:** compras, fornecedores, vendas, fiscal, IA, múltiplos depósitos, lotes, código
 de barras, quantidades fracionadas, exportação, e-mail, 2FA, login social, tempo real,
@@ -42,7 +43,8 @@ repositórios genéricos, Three.js e GSAP.
 4. Movimentações (concluída)
 5. Alertas, dashboard, relatórios, tela de auditoria (concluída)
 6. Acabamento: seed, reset, acessibilidade, revisão de segurança (concluída)
-7. Publicação (arquivos prontos; falta publicar, guia em [docs/publicacao.md](docs/publicacao.md))
+7. Publicação (concluída): <https://stockpulse.ry4nteixeira.workers.dev>. Nova versão só
+   pelo workflow **Publicar**; guia em [docs/publicacao.md](docs/publicacao.md)
 
 ## Comandos
 
@@ -56,6 +58,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy app tests
 
 cd frontend
 npm test && npm run build
+npm run e2e                                         # com a aplicação no ar
 ```
 
 Aplicação em `:5173`, documentação da API em `:8000/api/docs`.
@@ -107,6 +110,9 @@ frontend/src/lib/        cliente HTTP, formatação, tipos gerados
 - Só desativa produto com saldo 0. Inativo não movimenta.
 - Estoque baixo: ativo com `current_stock < min_stock`.
 - E-mail único no sistema. A empresa nunca fica sem admin ativo.
+- Senha criada ou redefinida por outra pessoa: até trocar, só `me`, sair e trocar a senha
+  (`403 password_change_required`).
+- Movimentação com o mesmo `Idempotency-Key` devolve a primeira; conteúdo diferente, `409`.
 - Operador: consulta, entrada e saída. Admin: tudo, incluindo ajuste, cadastros,
   usuários e auditoria.
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { LoadError, Loading, Success } from '../../components/Feedback'
 import { Page } from '../../components/Page'
+import { formatMoney } from '../../lib/money'
 import { shelfOrder, totalUnits } from '../../lib/shelf'
 import { useAllProducts, type Product } from '../catalog/api'
 import { MovementDialog } from '../inventory/MovementDialog'
@@ -73,6 +74,10 @@ function Overview({ data, isAdmin }: { data: Dashboard; isAdmin: boolean }) {
           </li>
         ))}
       </ul>
+      <p className="wrap-anywhere">
+        <strong className="tabular-nums">{formatMoney(data.stock_value)}</strong> em estoque, a
+        preço de custo.
+      </p>
 
       <section className="panel space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

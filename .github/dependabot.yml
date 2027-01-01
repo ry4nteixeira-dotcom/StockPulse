@@ -8,6 +8,11 @@ updates:
     directory: /frontend
     schedule: { interval: monthly }
     groups: { frontend: { patterns: ["*"] } }
+    ignore:
+      # openapi-typescript ainda não aceita TypeScript 7.
+      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
+      # Os tipos acompanham a versão principal do Node usada no projeto (22).
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

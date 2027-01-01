@@ -32,7 +32,8 @@ def test_list_shows_only_the_own_company_paginated(world: World) -> None:
     assert (body["total"], body["page"], body["page_size"]) == (2, 1, 20)
     second = world.admin.get("/api/v1/users?page=2&page_size=1").json()
     assert [user["email"] for user in second["items"]] == [OPERATOR_EMAIL]
-    assert "password" not in str(body)
+    assert "password_hash" not in str(body) and "$argon2" not in str(body)
+    assert PASSWORD not in str(body)
     assert world.admin.get("/api/v1/users?page_size=101").status_code == 422
 
 
@@ -99,6 +100,15 @@ def test_role_change_applies_on_the_next_request(world: World, db: Engine) -> No
     assert world.operator.get("/api/v1/users").status_code == 200
     log = audit_of(db, "user.role_changed")[-1]
     assert (log["before"], log["after"]) == ({"role": "operator"}, {"role": "admin"})
+
+
+def test_renaming_a_user_is_audited(world: World, db: Engine) -> None:
+    user_id = add_user(world.admin, "carla@example.com", name="Carla Dias")
+
+    world.admin.patch(f"/api/v1/users/{user_id}", json={"name": "Carla Souza"})
+
+    log = audit_of(db, "user.updated")[-1]
+    assert (log["before"], log["after"]) == ({"name": "Carla Dias"}, {"name": "Carla Souza"})
 
 
 def test_unchanged_values_are_not_audited(world: World, db: Engine) -> None:

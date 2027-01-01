@@ -16,6 +16,7 @@ class DemoAccountOut(BaseModel):
 
 class PublicConfigOut(BaseModel):
     registration_enabled: bool
+    turnstile_site_key: str | None
     retention_days: int | None
     demo: list[DemoAccountOut]
 
@@ -26,6 +27,7 @@ def public_config(request: Request) -> PublicConfigOut:
     accounts = DEMO_ACCOUNTS if settings.demo_enabled else ()
     return PublicConfigOut(
         registration_enabled=settings.registration_enabled,
+        turnstile_site_key=settings.turnstile_site_key,
         retention_days=settings.retention_days,
         demo=[
             DemoAccountOut(role=account.role, email=account.email, password=DEMO_PASSWORD)

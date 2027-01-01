@@ -32,6 +32,8 @@ export function useMovements(filters: MovementFilters) {
 
 export interface MovementRequest {
   type: MovementType
+  /** Identifica o pedido, para a API não registrar duas vezes. */
+  key: string
   body:
     | components['schemas']['MovementIn']
     | components['schemas']['AdjustmentIn']
@@ -40,8 +42,12 @@ export interface MovementRequest {
 export function useRegisterMovement() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ type, body }: MovementRequest) =>
-      api<Movement>(`/movements/${type}`, { method: 'POST', body: JSON.stringify(body) }),
+    mutationFn: ({ type, key, body }: MovementRequest) =>
+      api<Movement>(`/movements/${type}`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': key },
+        body: JSON.stringify(body),
+      }),
     // Mesmo na recusa o saldo pode ter mudado: as telas são atualizadas.
     onSettled: () =>
       Promise.all([

@@ -106,11 +106,11 @@ function ProductDetails({ product, isAdmin }: { product: Product; isAdmin: boole
         ].map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm text-ink/75">{label}</dt>
-            <dd className="font-medium">{value}</dd>
+            <dd className="font-medium wrap-anywhere">{value}</dd>
           </div>
         ))}
       </dl>
-      {product.description && <p className="max-w-prose">{product.description}</p>}
+      {product.description && <p className="max-w-prose wrap-anywhere">{product.description}</p>}
       <section className="space-y-3">
         <h2 className="condensed text-2xl font-semibold">Ficha de estoque</h2>
         <History

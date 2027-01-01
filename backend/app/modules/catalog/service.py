@@ -39,7 +39,7 @@ def create_category(db: Session, auth: AuthContext, data: CategoryIn) -> Categor
 def rename_category(
     db: Session, auth: AuthContext, category_id: uuid.UUID, data: CategoryIn
 ) -> Category:
-    category = _get_category(db, auth, category_id)
+    category = _get_category(db, auth, category_id, lock=True)
     if category.name == data.name:
         return category
     before = audit.snapshot("category", category)
@@ -57,7 +57,7 @@ def rename_category(
 
 
 def delete_category(db: Session, auth: AuthContext, category_id: uuid.UUID) -> None:
-    category = _get_category(db, auth, category_id)
+    category = _get_category(db, auth, category_id, lock=True)
     in_use = AppError(409, "category_in_use", "Há produtos nesta categoria.")
     if db.scalar(select(exists().where(Product.category_id == category.id))):
         raise in_use
@@ -196,10 +196,16 @@ def product_out(product: Product, category_name: str | None) -> ProductOut:
     return ProductOut(**fields, category_name=category_name)
 
 
-def _get_category(db: Session, auth: AuthContext, category_id: uuid.UUID) -> Category:
-    category = db.scalar(
-        select(Category).where(Category.id == category_id, Category.company_id == auth.company.id)
+def _get_category(
+    db: Session, auth: AuthContext, category_id: uuid.UUID, *, lock: bool = False
+) -> Category:
+    statement = select(Category).where(
+        Category.id == category_id, Category.company_id == auth.company.id
     )
+    if lock:
+        # Quem altera espera uma exclusão em andamento e então não encontra a categoria.
+        statement = statement.with_for_update(key_share=True)
+    category = db.scalar(statement)
     if category is None:
         raise not_found()
     return category

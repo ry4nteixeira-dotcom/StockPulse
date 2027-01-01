@@ -16,4 +16,7 @@ dist/
 graphify-out/
 frontend/openapi.json
 .wrangler/
+test-results/
+playwright-report/
 .dev.vars
+.neon

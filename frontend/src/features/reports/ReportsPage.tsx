@@ -138,7 +138,7 @@ function PeriodSummary() {
                 <tr key={item.product_id}>
                   <td className="px-3 py-2 text-left">
                     <Link
-                      className="inline-block py-1 text-structure underline"
+                      className="inline-block py-1 text-structure underline wrap-anywhere"
                       to={`/produtos/${item.product_id}`}
                     >
                       {item.name}

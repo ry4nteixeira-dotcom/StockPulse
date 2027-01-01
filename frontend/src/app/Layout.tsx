@@ -41,7 +41,7 @@ export function Layout({ me }: { me: Me }) {
         <div className="panel mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
           <div className="min-w-0 flex-1 md:flex-none">
             <p className="condensed text-2xl leading-tight font-bold">StockPulse</p>
-            <p className="max-w-40 truncate text-xs text-ink/70">{me.company.name}</p>
+            <p className="line-clamp-2 max-w-40 text-xs wrap-anywhere text-ink/70">{me.company.name}</p>
           </div>
           <nav aria-label="Principal" className="hidden flex-1 flex-wrap gap-1 md:flex">
             {items.map((item) => (

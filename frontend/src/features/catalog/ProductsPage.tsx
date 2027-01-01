@@ -40,6 +40,12 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
 
   const [typed, setTyped] = useState(filters.search)
   const search = useDebounced(typed)
+  // A busca também muda por fora (menu, voltar do navegador): o campo acompanha.
+  const [shown, setShown] = useState(filters.search)
+  if (shown !== filters.search) {
+    setShown(filters.search)
+    if (filters.search !== search) setTyped(filters.search)
+  }
   useEffect(() => {
     if (search !== filters.search) setFilter('busca', search)
     // Reage só ao que foi digitado; a URL é consequência.
@@ -108,7 +114,7 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
       {products.isError && (
         <LoadError error={products.error} onRetry={() => void products.refetch()} />
       )}
-      {products.data?.items.length === 0 && (
+      {products.data?.total === 0 && (
         <p className="panel px-4 py-6">
           {filtered
             ? 'Nenhum produto com esses filtros.'
@@ -117,8 +123,11 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
               : 'Nenhum produto cadastrado. Peça a um administrador.'}
         </p>
       )}
-      {products.data && products.data.items.length > 0 && (
+      {products.data && products.data.total > 0 && (
         <>
+          {products.data.items.length === 0 && (
+            <p className="panel px-4 py-6">Esta página está vazia.</p>
+          )}
           <div>
             <div
               aria-hidden
@@ -134,18 +143,18 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
                 <li key={product.id} className={`${COLUMNS} grid py-3`}>
                   <div className="min-w-0">
                     <Link
-                      className="inline-block py-0.5 font-medium break-words text-structure underline"
+                      className="inline-block py-0.5 font-medium wrap-anywhere text-structure underline"
                       to={`/produtos/${product.id}`}
                     >
                       {product.name}
                     </Link>
-                    <p className="text-sm break-words text-ink/75">
+                    <p className="text-sm wrap-anywhere text-ink/75">
                       <span className="block md:hidden">{product.sku}</span>
                       {product.category_name}
                       {!product.is_active && <span className="block">Desativado</span>}
                     </p>
                   </div>
-                  <p className="hidden break-words tabular-nums md:block">{product.sku}</p>
+                  <p className="hidden wrap-anywhere tabular-nums md:block">{product.sku}</p>
                   <p className="condensed text-right text-3xl font-semibold tabular-nums">
                     {product.current_stock}
                     <span className="sr-only"> em estoque</span>

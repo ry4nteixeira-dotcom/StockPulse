@@ -7,11 +7,15 @@ from tests.conftest import alembic_config
 
 
 @pytest.mark.parametrize(
-    "statement", ["UPDATE audit_logs SET action = 'x'", "DELETE FROM audit_logs"]
+    "statement",
+    [
+        "UPDATE audit_logs SET action = 'x'",
+        "DELETE FROM audit_logs",
+        "UPDATE stock_movements SET reason = 'x'",
+        "DELETE FROM stock_movements",
+    ],
 )
-def test_api_role_cannot_change_audit_records(
-    db: Engine, app_engine: Engine, statement: str
-) -> None:
+def test_api_role_cannot_change_history(db: Engine, app_engine: Engine, statement: str) -> None:
     with pytest.raises(ProgrammingError, match="permission denied"), app_engine.begin() as conn:
         conn.execute(text(statement))
 

@@ -1,11 +1,12 @@
 """Cenário comum: duas empresas, com admin e operador na primeira."""
 
 from dataclasses import dataclass
+from typing import cast
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from tests.auth_helpers import PASSWORD, browser, login, register
+from tests.auth_helpers import PASSWORD, browser, execute, login, register
 
 OPERATOR_EMAIL = "bruno@example.com"
 
@@ -21,14 +22,26 @@ class World:
 
 
 def add_user(
-    admin: TestClient, email: str, role: str = "operator", name: str = "Bruno Lima"
+    admin: TestClient,
+    email: str,
+    role: str = "operator",
+    name: str = "Bruno Lima",
+    *,
+    keep_initial_password: bool = False,
 ) -> str:
     response = admin.post(
         "/api/v1/users",
         json={"name": name, "email": email, "password": PASSWORD, "role": role},
     )
     assert response.status_code == 201, response.text
-    return str(response.json()["id"])
+    user_id = str(response.json()["id"])
+    if not keep_initial_password:
+        # A troca obrigatória tem testes próprios; os outros começam depois dela.
+        execute(
+            cast(FastAPI, admin.app).state.engine,
+            f"UPDATE users SET must_change_password = false WHERE id = '{user_id}'",
+        )
+    return user_id
 
 
 def signed_in(app: FastAPI, email: str, password: str = PASSWORD) -> TestClient:

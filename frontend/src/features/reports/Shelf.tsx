@@ -54,7 +54,7 @@ export function Shelf<T extends ShelfItem>({ items, onMove }: ShelfProps<T>) {
               )}
             </div>
             <Link
-              className="min-h-11 text-sm leading-snug font-semibold break-words underline decoration-ink/40 underline-offset-2"
+              className="min-h-11 text-sm leading-snug font-semibold wrap-anywhere underline decoration-ink/40 underline-offset-2"
               to={`/produtos/${item.id}`}
             >
               {item.name}

@@ -5,8 +5,11 @@ PostgreSQL e React.
 
 ![CI](https://github.com/ry4nteixeira-dotcom/StockPulse/actions/workflows/ci.yml/badge.svg)
 
-> **Situação:** MVP completo, ainda não publicado. O roteiro está em
-> [docs/publicacao.md](docs/publicacao.md).
+**Demonstração:** <https://stockpulse.ry4nteixeira.workers.dev>
+
+Entre com uma das contas mostradas na tela de login. A API está num plano gratuito e
+dorme quando fica sem uso, então o primeiro acesso pode levar cerca de um minuto. O
+roteiro de publicação está em [docs/publicacao.md](docs/publicacao.md).
 
 *English summary at the [end of this page](#english-summary).*
 
@@ -37,11 +40,14 @@ responsável e justificativa, e toda alteração fica na auditoria.
 
 - Cada empresa se cadastra e só enxerga os próprios dados.
 - Administradores gerenciam a equipe; operadores consultam e registram entradas e saídas.
+- Quem recebe uma senha criada por outra pessoa precisa trocá-la no primeiro acesso.
+- Verificação anti-robô opcional no cadastro (Cloudflare Turnstile).
 - Produtos com SKU único por empresa, categorias, busca, filtros e aviso de reposição.
 - Entrada, saída e ajuste por contagem, sem saldo negativo, com ficha de estoque.
+- Reenviar a mesma movimentação (clique repetido, rede instável) não a registra de novo.
 - Auditoria gravada na mesma transação de cada alteração, com tela de consulta.
-- Painel com itens a repor e entradas e saídas dos últimos 30 dias; relatórios por
-  período e produto.
+- Painel com itens a repor, valor em estoque a preço de custo e entradas e saídas dos
+  últimos 30 dias; relatórios por período e produto.
 
 ## Como é feito
 
@@ -54,6 +60,7 @@ Docker Compose e GitHub Actions. Diagramas, modelo do banco e decisões em
 | Decisão | Como é provada |
 |---|---|
 | Duas saídas simultâneas não gastam o mesmo saldo | `tests/inventory/test_concurrency.py` |
+| O mesmo envio repetido vale uma vez | `tests/inventory/test_idempotency.py` |
 | Falha no meio da operação não grava nada | `tests/inventory/test_movements.py` |
 | Uma empresa não alcança dados de outra | `tests/security/test_isolation.py` |
 | Toda rota tem regra de acesso declarada | `tests/security/test_permissions.py` |
@@ -95,6 +102,7 @@ recomeçar do zero (apaga os dados locais): `docker compose down -v`.
 | `WRITES_PER_MINUTE` | API | Escritas por usuário a cada minuto (padrão 60) |
 | `DEMO_ENABLED` | API | Mostra as contas de demonstração no login (padrão `false`) |
 | `RETENTION_DAYS` | API | Prazo avisado às empresas de teste; vazio não avisa |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | API | Ligam o Cloudflare Turnstile no cadastro; as duas ou nenhuma |
 | `PROXY_SECRET` | API e proxy | Segredo do proxy do frontend; obrigatório em produção |
 | `ALLOWED_ORIGINS` | API | Lista JSON de origens CORS; vazia por padrão, `*` é recusado |
 | `API_PROXY_TARGET` | Vite | Endereço da API para o proxy de `/api` |
@@ -126,6 +134,15 @@ cd ../frontend
 npm ci
 npm test
 npm run build
+```
+
+O teste de ponta a ponta roda no navegador, contra a aplicação no ar
+(`docker compose up`):
+
+```bash
+cd frontend
+npx playwright install chromium   # só na primeira vez
+npm run e2e
 ```
 
 Depois de mudar rotas ou schemas, regenere os tipos do frontend com

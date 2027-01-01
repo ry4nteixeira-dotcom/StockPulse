@@ -30,7 +30,8 @@ def main(argv: list[str] | None = None) -> None:
     url = os.environ.get("MIGRATION_DATABASE_URL")
     if not url:
         sys.exit("Defina MIGRATION_DATABASE_URL (papel dono do banco).")
-    engine = create_engine(url)
+    # O log da publicação é público: erros não mostram os valores das consultas.
+    engine = create_engine(url, hide_parameters=True)
     try:
         with Session(engine) as db:
             if args.command == "reset-demo":

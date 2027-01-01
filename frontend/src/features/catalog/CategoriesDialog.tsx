@@ -57,7 +57,7 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
                 </form>
               ) : (
                 <div className="flex items-center justify-between gap-2">
-                  <span>{category.name}</span>
+                  <span className="min-w-0 wrap-anywhere">{category.name}</span>
                   <span className="flex">
                     <Button variant="quiet" onClick={() => setEditing(category.id)}>
                       Renomear<span className="sr-only"> {category.name}</span>

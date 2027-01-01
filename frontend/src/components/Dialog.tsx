@@ -40,7 +40,7 @@ export function Dialog(props: DialogProps) {
       }`}
     >
       <div className="flex items-start justify-between gap-4">
-        <h2 id={titleId} className="condensed text-2xl font-semibold">
+        <h2 id={titleId} className="condensed min-w-0 text-2xl font-semibold wrap-anywhere">
           {props.title}
         </h2>
         <button type="button" onClick={props.onClose} aria-label="Fechar" className="grid size-11 shrink-0 place-items-center">
