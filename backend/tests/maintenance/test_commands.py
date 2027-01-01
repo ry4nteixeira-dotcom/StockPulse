@@ -3,10 +3,12 @@ from collections.abc import Iterator
 import pytest
 from fastapi import FastAPI
 from sqlalchemy import Engine
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from app import maintenance
+from app import cli, maintenance
 from tests.auth_helpers import browser, execute, login, register, rows
+from tests.conftest import APP_URL
 from tests.inventory.helpers import assert_history_matches_stock
 from tests.world import World
 
@@ -129,3 +131,18 @@ def test_password_recovery_refuses_bad_input(
 
     with pytest.raises(ValueError):
         maintenance.reset_password(owner, email, password)
+
+
+def test_command_errors_do_not_print_query_values(
+    db: Engine, owner: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Na publicação o comando roda em logs públicos: o erro não pode trazer os valores."""
+    maintenance.reset_demo(owner)
+    owner.commit()
+    # O papel da API não pode apagar a auditoria: o comando falha no meio.
+    monkeypatch.setenv("MIGRATION_DATABASE_URL", APP_URL)
+
+    with pytest.raises(DBAPIError) as failure:
+        cli.main(["reset-demo"])
+
+    assert "SQL parameters hidden" in str(failure.value)

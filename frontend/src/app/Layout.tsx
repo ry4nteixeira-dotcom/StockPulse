@@ -35,7 +35,7 @@ export function Layout({ me }: { me: Me }) {
             <p className="truncate text-sheet/80">{me.company.name}</p>
           </div>
           <div className="flex items-center gap-4">
-            <p className="hidden text-sm sm:block">
+            <p className="hidden max-w-64 truncate text-sm sm:block">
               {me.user.name}, {ROLE_LABELS[me.user.role]}
             </p>
             <button

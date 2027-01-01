@@ -101,6 +101,15 @@ def test_role_change_applies_on_the_next_request(world: World, db: Engine) -> No
     assert (log["before"], log["after"]) == ({"role": "operator"}, {"role": "admin"})
 
 
+def test_renaming_a_user_is_audited(world: World, db: Engine) -> None:
+    user_id = add_user(world.admin, "carla@example.com", name="Carla Dias")
+
+    world.admin.patch(f"/api/v1/users/{user_id}", json={"name": "Carla Souza"})
+
+    log = audit_of(db, "user.updated")[-1]
+    assert (log["before"], log["after"]) == ({"name": "Carla Dias"}, {"name": "Carla Souza"})
+
+
 def test_unchanged_values_are_not_audited(world: World, db: Engine) -> None:
     world.admin.patch(f"/api/v1/users/{user_id(world)}", json={"role": "operator"})
 

@@ -13,12 +13,12 @@ export function LowStockList({ items }: { items: Product[] }) {
         >
           <div className="min-w-0">
             <Link
-              className="inline-block py-0.5 font-medium break-words text-structure underline"
+              className="inline-block py-0.5 font-medium wrap-anywhere text-structure underline"
               to={`/produtos/${product.id}`}
             >
               {product.name}
             </Link>
-            <p className="text-sm text-ink/75">
+            <p className="text-sm text-ink/75 wrap-anywhere">
               {product.sku}, mínimo {product.min_stock}
             </p>
           </div>

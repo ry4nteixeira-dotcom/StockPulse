@@ -39,7 +39,7 @@ export function UsersPage({ currentUserId }: { currentUserId: string }) {
                 className="grid gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_9rem_15rem] sm:items-center"
               >
                 <div className="min-w-0">
-                  <p className="font-medium">
+                  <p className="font-medium wrap-anywhere">
                     {user.name}
                     {user.id === currentUserId && <span className="font-normal"> (você)</span>}
                   </p>

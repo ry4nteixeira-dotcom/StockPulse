@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { formatDateTime } from '../../lib/date'
 import type { Movement } from './api'
 
-const NUMBER = 'px-1.5 py-2 text-right align-top tabular-nums sm:px-4'
+const NUMBER = 'px-1 py-2 text-right align-top tabular-nums sm:px-4'
 const WIDE = 'hidden px-4 py-2 align-top md:table-cell'
 
 /** Ficha de estoque: entrada, saída e saldo em colunas, do mais recente ao mais antigo. */
@@ -16,7 +16,7 @@ export function MovementTable({
 }) {
   const product = (movement: Movement) => (
     <Link
-      className="inline-block py-1.5 text-structure underline"
+      className="inline-block py-1.5 text-structure underline wrap-anywhere"
       to={`/produtos/${movement.product_id}`}
     >
       {movement.product_name}
@@ -27,7 +27,7 @@ export function MovementTable({
       {movement.type === 'adjustment' && (
         <span className="font-medium">Ajuste de inventário: </span>
       )}
-      <span className="break-words">{movement.reason}</span>
+      <span className="wrap-anywhere">{movement.reason}</span>
     </>
   )
 
@@ -51,7 +51,7 @@ export function MovementTable({
               <span className="tabular-nums sm:whitespace-nowrap">{formatDateTime(movement.created_at)}</span>
               <div className="text-sm md:hidden">
                 {showProduct && <p>{product(movement)}</p>}
-                <p>{movement.user_name}</p>
+                <p className="wrap-anywhere">{movement.user_name}</p>
                 <p className="text-ink/75">{note(movement)}</p>
               </div>
             </td>
@@ -60,7 +60,7 @@ export function MovementTable({
                 <div className="min-w-48">{product(movement)}</div>
               </td>
             )}
-            <td className={WIDE}>{movement.user_name}</td>
+            <td className={`${WIDE} wrap-anywhere`}>{movement.user_name}</td>
             <td className={WIDE}>
               <div className="min-w-40">{note(movement)}</div>
             </td>

@@ -76,7 +76,7 @@ export function AuditPage() {
               return (
                 <li key={log.id} className="grid gap-x-4 px-4 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
                   <p className="tabular-nums text-ink/75">{formatDateTime(log.created_at)}</p>
-                  <div className="min-w-0 break-words">
+                  <div className="min-w-0 wrap-anywhere">
                     <p>
                       <span className="font-medium">{log.actor_name ?? 'Sistema'}</span>:{' '}
                       {actionLabel(log.action)}

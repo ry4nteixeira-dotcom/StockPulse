@@ -48,7 +48,8 @@ jobs:
       - name: Pedir o deploy ao Render
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK" > /dev/null
+        # ref: publica o commit que passou nos testes, não o último do branch.
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK&ref=$GITHUB_SHA" > /dev/null
 
   web:
     needs: api
