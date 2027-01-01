@@ -59,6 +59,14 @@ postgresql+psycopg://stockpulse_app:SENHA@SEU-HOST.neon.tech/stockpulse?sslmode=
 
 3. Em *Settings*, copie o **Deploy Hook**. Anote também o endereço `https://….onrender.com`.
 
+### Verificação anti-robô no cadastro (opcional)
+
+No painel da Cloudflare, em *Turnstile*, crie um widget com o endereço do site
+(`stockpulse.SEU-SUBDOMINIO.workers.dev`, sem `https://`). No Render, em *Environment*,
+adicione `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` com os dois valores. Sem eles o
+cadastro funciona sem a verificação; as chaves de teste da Cloudflare são recusadas em
+produção.
+
 ## 4. Token da Cloudflare
 
 *My Profile → API Tokens → Create Token*, com o modelo **Edit Cloudflare Workers**,
@@ -110,6 +118,7 @@ reative em *Actions*.
 | "A publicação ainda não foi configurada" | `API_ORIGIN` ou `PROXY_SECRET` vazios no GitHub |
 | Toda chamada responde `403` "Acesso não permitido" | `PROXY_SECRET` diferente entre Render e GitHub |
 | Só gravar falha, com `403` | `TRUSTED_ORIGINS` não é exatamente o endereço do site |
+| Cadastro responde "Não foi possível confirmar agora" | A API não alcançou o Turnstile; a chave secreta pode ser tirada enquanto isso |
 | Primeiro acesso demora | O plano gratuito do Render suspende o serviço ocioso |
 | API não inicia | Veja o log: produção exige senhas próprias, origens e segredo |
 

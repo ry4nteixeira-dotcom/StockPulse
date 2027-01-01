@@ -52,7 +52,12 @@ def config_of(make_app: MakeApp, **settings: object) -> dict[str, object]:
 def test_demo_accounts_are_published_only_when_the_demo_is_on(
     db: Engine, make_app: MakeApp
 ) -> None:
-    assert config_of(make_app) == {"registration_enabled": True, "retention_days": None, "demo": []}
+    assert config_of(make_app) == {
+        "registration_enabled": True,
+        "turnstile_site_key": None,
+        "retention_days": None,
+        "demo": [],
+    }
 
     body = config_of(make_app, demo_enabled=True, retention_days=7, registration_enabled=False)
 

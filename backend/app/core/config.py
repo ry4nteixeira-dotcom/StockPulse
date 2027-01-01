@@ -31,10 +31,29 @@ class Settings(BaseSettings):
     retention_days: int | None = None
     # Quando definido, só o proxy do frontend fala com a API, e ele informa o IP do cliente.
     proxy_secret: SecretStr | None = None
+    # Com as duas chaves, o cadastro pede a confirmação do Cloudflare Turnstile.
+    turnstile_site_key: str | None = None
+    turnstile_secret_key: SecretStr | None = None
 
     @property
     def secure_cookies(self) -> bool:
         return self.environment != "development"
+
+    @field_validator("turnstile_site_key", "turnstile_secret_key", mode="before")
+    @classmethod
+    def blank_is_unset(cls, value: object) -> object:
+        # Variável criada e deixada vazia no provedor.
+        return None if value == "" else value
+
+    @model_validator(mode="after")
+    def check_turnstile_keys(self) -> Self:
+        if bool(self.turnstile_site_key) != bool(self.turnstile_secret_key):
+            raise ValueError("set both TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY, or neither")
+        secret = self.turnstile_secret_key.get_secret_value() if self.turnstile_secret_key else ""
+        # As chaves de teste da Cloudflare são públicas e aprovam qualquer um.
+        if self.environment == "production" and secret.startswith(("1x0000", "2x0000", "3x0000")):
+            raise ValueError("a Turnstile test key is not allowed in production")
+        return self
 
     @field_validator("allowed_origins", "trusted_origins")
     @classmethod

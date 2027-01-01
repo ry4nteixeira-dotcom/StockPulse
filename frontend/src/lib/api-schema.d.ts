@@ -766,6 +766,8 @@ export interface components {
         PublicConfigOut: {
             /** Registration Enabled */
             registration_enabled: boolean;
+            /** Turnstile Site Key */
+            turnstile_site_key: string | null;
             /** Retention Days */
             retention_days: number | null;
             /** Demo */
@@ -784,6 +786,8 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+            /** Captcha Token */
+            captcha_token?: string | null;
         };
         /** SummaryItem */
         SummaryItem: {

@@ -1,13 +1,27 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { Field } from '../../components/Field'
 import { AuthForm } from './AuthForm'
 import { usePublicConfig } from './publicConfig'
 import { useRegister, type Registration } from './session'
+import { Turnstile } from './Turnstile'
 
 export function RegisterPage() {
   const register = useRegister()
   const config = usePublicConfig().data
+  const [token, setToken] = useState('')
+  // Cada token vale um envio: depois de uma recusa, o widget é recriado.
+  const [attempt, setAttempt] = useState(0)
+
+  const submit = (values: Record<string, string>) =>
+    register.mutate({ ...values, captcha_token: token || null } as Registration, {
+      onError: () => {
+        setToken('')
+        setAttempt((current) => current + 1)
+      },
+    })
+
   return (
     <AuthForm
       title="Cadastrar empresa"
@@ -15,7 +29,7 @@ export function RegisterPage() {
       pendingLabel="Criando conta…"
       pending={register.isPending}
       error={register.error}
-      onSubmit={(values) => register.mutate(values as Registration)}
+      onSubmit={submit}
       footer={
         <>
           {config?.registration_enabled === false && (
@@ -42,6 +56,9 @@ export function RegisterPage() {
       <Field label="E-mail" name="email" type="email" autoComplete="username" />
       <Field label="Senha" name="password" type="password" minLength={12} maxLength={128}
         autoComplete="new-password" hint="De 12 a 128 caracteres." />
+      {config?.turnstile_site_key && (
+        <Turnstile key={attempt} siteKey={config.turnstile_site_key} onToken={setToken} />
+      )}
     </AuthForm>
   )
 }

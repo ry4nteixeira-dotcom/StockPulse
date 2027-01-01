@@ -9,6 +9,7 @@ flowchart LR
   W -->|/api, segredo e IP do cliente| A[FastAPI no Render]
   A -->|stockpulse_app| D[(PostgreSQL no Neon)]
   G[GitHub Actions] -->|stockpulse_owner: migrações e manutenção| D
+  A -.->|cadastro, se configurado| T[Cloudflare Turnstile]
 ```
 
 No ambiente local, o proxy do Vite ocupa o lugar do Worker.

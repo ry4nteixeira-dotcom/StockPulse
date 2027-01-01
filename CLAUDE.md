@@ -25,8 +25,9 @@ React). **Não é produto comercial nem ERP.** Plano completo:
 categorias; entrada, saída e ajuste; alertas de estoque baixo; auditoria; dashboard;
 relatórios por período e produto; Docker, CI, seed, demo com reset, deploy.
 
-**P1 (aprovados):** feitos: troca obrigatória de senha, chave de idempotência, valor em
-estoque e teste E2E. Falta: Turnstile no cadastro.
+**P1 (aprovados, feitos):** troca obrigatória de senha, chave de idempotência, valor em
+estoque, teste E2E e Turnstile no cadastro (opcional, desligado sem as chaves). Com os
+critérios atendidos, o escopo está congelado: só correções.
 
 **Fora:** compras, fornecedores, vendas, fiscal, IA, múltiplos depósitos, lotes, código
 de barras, quantidades fracionadas, exportação, e-mail, 2FA, login social, tempo real,

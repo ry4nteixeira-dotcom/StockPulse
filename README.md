@@ -38,6 +38,7 @@ responsável e justificativa, e toda alteração fica na auditoria.
 - Cada empresa se cadastra e só enxerga os próprios dados.
 - Administradores gerenciam a equipe; operadores consultam e registram entradas e saídas.
 - Quem recebe uma senha criada por outra pessoa precisa trocá-la no primeiro acesso.
+- Verificação anti-robô opcional no cadastro (Cloudflare Turnstile).
 - Produtos com SKU único por empresa, categorias, busca, filtros e aviso de reposição.
 - Entrada, saída e ajuste por contagem, sem saldo negativo, com ficha de estoque.
 - Reenviar a mesma movimentação (clique repetido, rede instável) não a registra de novo.
@@ -98,6 +99,7 @@ recomeçar do zero (apaga os dados locais): `docker compose down -v`.
 | `WRITES_PER_MINUTE` | API | Escritas por usuário a cada minuto (padrão 60) |
 | `DEMO_ENABLED` | API | Mostra as contas de demonstração no login (padrão `false`) |
 | `RETENTION_DAYS` | API | Prazo avisado às empresas de teste; vazio não avisa |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | API | Ligam o Cloudflare Turnstile no cadastro; as duas ou nenhuma |
 | `PROXY_SECRET` | API e proxy | Segredo do proxy do frontend; obrigatório em produção |
 | `ALLOWED_ORIGINS` | API | Lista JSON de origens CORS; vazia por padrão, `*` é recusado |
 | `API_PROXY_TARGET` | Vite | Endereço da API para o proxy de `/api` |

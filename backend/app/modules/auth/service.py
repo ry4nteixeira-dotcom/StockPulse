@@ -12,7 +12,7 @@ from app.core.context import request_id_var
 from app.core.errors import AppError
 from app.core.security import hash_password, new_token, sha256, verify_password
 from app.modules.audit import service as audit
-from app.modules.auth import throttle
+from app.modules.auth import captcha, throttle
 from app.modules.auth.models import AuthSession
 from app.modules.auth.schemas import ChangePasswordIn, LoginIn, RegisterIn
 from app.modules.users.models import ADMIN, Company, User
@@ -113,6 +113,9 @@ def register(
         limit=settings.register_attempts_per_ip,
         window=timedelta(hours=1),
     )
+    # Depois do limite, para não repassar tentativas sem fim; antes de usar o banco.
+    if settings.turnstile_secret_key:
+        captcha.verify(settings.turnstile_secret_key.get_secret_value(), data.captcha_token, ip)
     recent = db.scalar(
         select(func.count())
         .select_from(Company)
