@@ -36,4 +36,3 @@ genérico. O gráfico do painel era achatado: as maiores entradas deixavam os ou
 - A fumaça desenha sem parar na landing; no sistema, para cerca de 5 segundos depois do último
   movimento. Em máquina lenta a simulação reduz a própria resolução.
 - As flutuações e a fumaça da abertura têm botão de pausa.
-- As capturas em `docs/screenshots` mostram o visual antigo até serem refeitas.

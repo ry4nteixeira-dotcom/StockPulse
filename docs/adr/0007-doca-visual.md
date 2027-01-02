@@ -16,4 +16,3 @@ as regras visuais anteriores. Não há alternância de tema e nenhuma dependênc
 
 - A prateleira e o total de unidades leem todos os produtos ativos pela API de listagem
   (páginas de 100). Suficiente para o porte do projeto.
-- As capturas em `docs/screenshots` mostram o visual antigo até serem refeitas.

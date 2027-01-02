@@ -19,20 +19,20 @@ Pequenos negócios controlam estoque em planilhas e perdem o rastro: o saldo nã
 ninguém sabe quem mudou o quê. Aqui todo saldo tem origem numa movimentação com
 responsável e justificativa, e toda alteração fica na auditoria.
 
-![Painel com itens a repor, gráfico de entradas e saídas e últimas movimentações](docs/screenshots/painel.png)
+![Painel com a prateleira de itens a repor, gráfico de entradas e saídas e últimas movimentações](docs/screenshots/painel.webp)
 
 | Ficha de estoque | Movimentação com prévia do saldo |
 |---|---|
-| ![Ficha de estoque de um produto](docs/screenshots/ficha.png) | ![Painel lateral registrando uma saída](docs/screenshots/movimentacao.png) |
+| ![Ficha de estoque de um produto](docs/screenshots/ficha.webp) | ![Painel lateral registrando uma saída](docs/screenshots/movimentacao.webp) |
 | **Produtos** | **Auditoria** |
-| ![Lista de produtos com a régua de saldo](docs/screenshots/produtos.png) | ![Registro de auditoria com filtros](docs/screenshots/auditoria.png) |
+| ![Lista de produtos com a régua de saldo](docs/screenshots/produtos.webp) | ![Registro de auditoria com filtros](docs/screenshots/auditoria.webp) |
 
 <details>
 <summary>Login e celular</summary>
 
-![Login com as contas de demonstração](docs/screenshots/login.png)
+![Login com as contas de demonstração](docs/screenshots/login.webp)
 
-<img src="docs/screenshots/celular.png" alt="Painel em um celular" width="300">
+<img src="docs/screenshots/celular.webp" alt="Painel em um celular" width="300">
 
 </details>
 
