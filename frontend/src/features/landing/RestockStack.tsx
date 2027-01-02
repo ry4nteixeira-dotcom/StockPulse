@@ -10,11 +10,11 @@ const CARDS = [
   { name: 'Fita isolante 20 m', current: 6, minimum: 20 },
   { name: 'Bucha de nylon 8 mm', current: 140, minimum: 200 },
 ]
-/** Tinta do vidro de cada cartão: quanto mais atrás, mais escuro. */
+/** Tinta de cada cartão: quanto mais atrás, mais escuro. Fechada, para o de trás não vazar. */
 const TONE = [
-  '[--tint:rgb(28_50_106/0.66)]',
-  '[--tint:rgb(20_36_76/0.68)]',
-  '[--tint:rgb(13_23_50/0.7)]',
+  '[--tint:rgb(27_45_90)]',
+  '[--tint:rgb(20_34_69)]',
+  '[--tint:rgb(14_23_48)]',
 ]
 /** Arrasto, em pixels já com o impulso do gesto, que manda o cartão para trás. */
 const AWAY = 130

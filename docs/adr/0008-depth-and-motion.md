@@ -34,5 +34,10 @@ genérico. O gráfico do painel era achatado: as maiores entradas deixavam os ou
   se move ou a tela sai de vista.
 - Sem WebGL, sem placa de vídeo ou com movimento reduzido, tudo aparece em HTML, SVG e CSS, já no lugar.
 - A fumaça desenha sem parar na landing; no sistema, para cerca de 5 segundos depois do último
-  movimento. Em máquina lenta a simulação reduz a própria resolução.
+  movimento.
+- O dono achou a página travada. O maior peso era o desfoque dos painéis, refeito a cada quadro sobre
+  a fumaça em movimento; atrás deles só existe fumaça, que já é macia, e o desfoque saiu. Continua nas
+  barras e nos diálogos. A fumaça passou a 30 quadros por segundo, com campos menores e o grão lido de
+  uma textura de acaso. Todo o 3D mede os próprios quadros e reduz a resolução quando atrasam, compila
+  os materiais antes do primeiro quadro e para quando os produtos estão encaixados.
 - As flutuações e a fumaça da abertura têm botão de pausa.

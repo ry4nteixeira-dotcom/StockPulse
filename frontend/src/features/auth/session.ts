@@ -23,11 +23,17 @@ export function useSession() {
   })
 }
 
+export async function startSession(client: QueryClient, me: Me) {
+  // A página pública abre antes da resposta sobre a sessão: se ela chegar depois, não vale mais.
+  await client.cancelQueries({ queryKey: ME })
+  client.setQueryData(ME, me)
+}
+
 function useStartSession<T>(path: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (data: T) => api<Me>(path, { method: 'POST', body: JSON.stringify(data) }),
-    onSuccess: (me) => client.setQueryData(ME, me),
+    onSuccess: (me) => startSession(client, me),
   })
 }
 

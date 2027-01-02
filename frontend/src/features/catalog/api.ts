@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import type { components } from '../../lib/api-schema'
 import { api } from '../../lib/http'
@@ -18,13 +24,14 @@ export interface ProductFilters {
   page: number
 }
 
-export function useProducts(filters: ProductFilters) {
-  return useQuery({
+export const productsQuery = (filters: ProductFilters) =>
+  queryOptions({
     queryKey: ['products', 'list', filters],
     queryFn: () => api<Products>(`/products${toQuery({ ...filters })}`),
-    placeholderData: keepPreviousData,
   })
-}
+
+export const useProducts = (filters: ProductFilters) =>
+  useQuery({ ...productsQuery(filters), placeholderData: keepPreviousData })
 
 export function useProduct(id: string) {
   return useQuery({
@@ -33,8 +40,8 @@ export function useProduct(id: string) {
   })
 }
 
-export function useCategories() {
-  return useQuery({
+export const categoriesQuery = () =>
+  queryOptions({
     queryKey: ['categories'],
     // O seletor precisa de todas; a API entrega no máximo 100 por vez.
     queryFn: async () => {
@@ -46,7 +53,8 @@ export function useCategories() {
       }
     },
   })
-}
+
+export const useCategories = () => useQuery(categoriesQuery())
 
 function useCatalogMutation<T, R>(request: (data: T) => Promise<R>) {
   const client = useQueryClient()
@@ -87,8 +95,8 @@ export const useDeleteCategory = () =>
   useCatalogMutation((id: string) => send<void>(`/categories/${id}`, 'DELETE'))
 
 /** Todos os produtos de uma situação, juntando as páginas. */
-export function useAllProducts(status: 'active' | 'all') {
-  return useQuery({
+export const allProductsQuery = (status: 'active' | 'all') =>
+  queryOptions({
     queryKey: ['products', 'every', status],
     queryFn: async () => {
       const all: Products['items'] = []
@@ -99,4 +107,5 @@ export function useAllProducts(status: 'active' | 'all') {
       }
     },
   })
-}
+
+export const useAllProducts = (status: 'active' | 'all') => useQuery(allProductsQuery(status))

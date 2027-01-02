@@ -97,6 +97,7 @@ const PARTS: [ProductName, Float, Float][] = [
   ['bolt', { x: 0.47, y: 0.96, size: 0.05, depth: -3 }, { x: 0.52, y: 0.8, size: 0.06, depth: -3 }],
 ]
 
+const UPRIGHT = new Quaternion()
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: HeroState) {
@@ -116,7 +117,7 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
 
   const sun = new DirectionalLight('#fff6ea', 2.6)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048)
   sun.shadow.radius = 5
   sun.shadow.normalBias = 0.03
   const rim = new DirectionalLight('#7ea6ff', 3)
@@ -295,6 +296,14 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
     )
   }
 
+  const middle = new Vector3()
+  /** Basta a esfera de cada produto: testar todos os triângulos a cada movimento custa caro. */
+  const hovers = () =>
+    actors.some(({ holder, extent }) => {
+      const reach = (Math.max(extent.x, extent.y) / 2) * holder.scale.x
+      return holder.visible && ray.ray.distanceSqToPoint(middle.copy(holder.position)) < reach ** 2
+    })
+
   function press(event: PointerEvent) {
     aim(event)
     pointer.speed.set(0, 0)
@@ -316,7 +325,7 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
       if (point) held.target.copy(point.add(held.offset))
     }
     stage.wake()
-    return held !== null || (event.pointerType === 'mouse' && pick() !== undefined)
+    return held !== null || (event.pointerType === 'mouse' && hovers())
   }
 
   function release() {
@@ -370,7 +379,7 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
       sway * 0.22 * Math.sin(time * 0.5 + phase),
     )
     facing.setFromEuler(euler).multiply(actor.rest)
-    facing.multiply(error.copy(actor.tilt).slerp(new Quaternion(), docked))
+    facing.multiply(error.copy(actor.tilt).slerp(UPRIGHT, docked))
     error
       .copy(body.quaternion as unknown as Quaternion)
       .invert()
@@ -424,6 +433,19 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
       radius: size * (puff ? 0.7 : 0.42),
       smoke: puff ? 0.7 : Math.min(0.06, speed * 0.008),
     })
+  }
+
+  /** Solto, flutua sempre; encaixado e parado, não precisa de novo quadro. */
+  function restless(actor: Actor) {
+    if (!actor.holder.visible) return false
+    const docked = actor.index < 0 ? 0 : (state.docked[actor.index] ?? 0)
+    const { velocity, angularVelocity } = actor.body
+    return (
+      held !== null ||
+      (docked < 1 && !paused) ||
+      velocity.lengthSquared() > 1e-5 ||
+      angularVelocity.lengthSquared() > 1e-5
+    )
   }
 
   const STEP = 1 / 60
@@ -480,6 +502,10 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
       const box = canvas.getBoundingClientRect()
       for (const actor of actors) stir(actor, box)
     }
+    const bottom = -height / PX
+    for (const actor of actors) {
+      actor.holder.visible = actor.index >= 0 || state.fall === 0 || actor.body.position.y > bottom
+    }
     planks.forEach((plank, index) => {
       const home = plank.userData.home as Vector3
       const late = Math.min(1, Math.max(0, state.boards * 1.5 - index * (0.5 / planks.length)))
@@ -488,9 +514,9 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
       plank.visible = late > 0
     })
     wall.material.opacity = 0.34 * state.boards
-    // No celular, sem prateleira onde a sombra cair, poupa a segunda passada de desenho.
-    sun.shadow.autoUpdate = state.boards > 0 || !coarse
-    return true
+    // Sem prateleira onde a sombra cair, poupa a segunda passada de desenho.
+    sun.shadow.autoUpdate = state.boards > 0
+    return actors.some(restless)
   }
 
   return {
@@ -502,8 +528,11 @@ export function createHero(canvas: HTMLCanvasElement, items: HeroItem[], state: 
     scrolled: (speed: number) => {
       scrollKick = Math.max(-2.5, Math.min(2.5, speed * 0.5))
     },
+    /** A rolagem mudou o roteiro. */
+    wake: stage.wake,
     pause: (value: boolean) => {
       paused = value
+      stage.wake()
     },
     place(nextSlots: Slot[], nextBoards: BoardRect[]) {
       slots = nextSlots

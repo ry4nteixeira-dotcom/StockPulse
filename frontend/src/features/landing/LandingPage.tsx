@@ -48,7 +48,8 @@ export function LandingPage() {
   useLayoutEffect(() => () => scrollTo(0, 0), [])
   const page = useRef<HTMLDivElement>(null)
   useLandingMotion(page)
-  const config = usePublicConfig().data
+  const publicConfig = usePublicConfig()
+  const config = publicConfig.data
   const demo = config?.demo ?? []
   const login = useLogin()
   const canRegister = config?.registration_enabled !== false
@@ -114,8 +115,10 @@ export function LandingPage() {
           <p data-intro className="mt-6 max-w-md text-lg text-balance text-ink/80">
             Saiba o que tem, o que falta e quem mexeu. Para pequenas empresas.
           </p>
+          {/* Guarda o lugar dos botões: o título não pula quando o servidor responde. */}
+          {publicConfig.isPending && <div aria-hidden className="mt-7 h-38 sm:h-19" />}
           {demo.length > 0 && (
-            <div data-intro className="mt-7 space-y-3">
+            <div className="page-in mt-7 space-y-3">
               <div className="flex flex-wrap justify-center gap-3">
                 {demo.map((account, index) => (
                   <Button
@@ -307,7 +310,7 @@ export function LandingPage() {
 
         <section
           data-close
-          className="relative mx-3 touch-pan-y overflow-clip panel rounded-[20px]! [--frost:10px] [--tint:rgb(40_88_196/0.5)] px-5 pt-20 text-center sm:mx-6 sm:pt-28"
+          className="relative mx-3 touch-pan-y overflow-clip panel rounded-[20px]! [--tint:rgb(40_88_196/0.5)] px-5 pt-20 text-center sm:mx-6 sm:pt-28"
         >
           <h2
             data-title

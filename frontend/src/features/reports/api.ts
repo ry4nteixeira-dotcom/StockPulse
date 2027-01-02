@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 
 import type { components } from '../../lib/api-schema'
 import { api } from '../../lib/http'
@@ -8,15 +8,19 @@ export type Dashboard = components['schemas']['DashboardOut']
 type LowStock = components['schemas']['Page_ProductOut_']
 type Summary = components['schemas']['SummaryOut']
 
-export const useDashboard = () =>
-  useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('/dashboard') })
+export const dashboardQuery = () =>
+  queryOptions({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('/dashboard') })
 
-export const useLowStock = (page: number, pageSize = 20) =>
-  useQuery({
+export const useDashboard = () => useQuery(dashboardQuery())
+
+export const lowStockQuery = (page: number, pageSize = 20) =>
+  queryOptions({
     queryKey: ['reports', 'low-stock', page, pageSize],
     queryFn: () => api<LowStock>(`/reports/low-stock${toQuery({ page, page_size: pageSize })}`),
-    placeholderData: keepPreviousData,
   })
+
+export const useLowStock = (page: number, pageSize = 20) =>
+  useQuery({ ...lowStockQuery(page, pageSize), placeholderData: keepPreviousData })
 
 export interface SummaryFilters {
   date_from: string
@@ -25,9 +29,11 @@ export interface SummaryFilters {
   page: number
 }
 
-export const useSummary = (filters: SummaryFilters) =>
-  useQuery({
+export const summaryQuery = (filters: SummaryFilters) =>
+  queryOptions({
     queryKey: ['reports', 'summary', filters],
     queryFn: () => api<Summary>(`/reports/movement-summary${toQuery({ ...filters })}`),
-    placeholderData: keepPreviousData,
   })
+
+export const useSummary = (filters: SummaryFilters) =>
+  useQuery({ ...summaryQuery(filters), placeholderData: keepPreviousData })

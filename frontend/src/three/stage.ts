@@ -10,6 +10,7 @@ import {
 } from 'three'
 
 import { requireGraphics } from '../lib/graphics'
+import { createPace } from '../lib/pace'
 import { createStudio } from './studio'
 
 export interface StageOptions {
@@ -28,9 +29,11 @@ export interface StageOptions {
 export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
   requireGraphics()
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(
-    Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.75 : 2),
-  )
+  // Acima de 1,5 a diferença quase não se vê nos objetos, e o custo cresce com o quadrado.
+  const sharpness = Math.min(devicePixelRatio, 1.5)
+  // Abaixo disso as quinas serrilham, mesmo em movimento.
+  const pace = createPace(Math.min(1, 0.65 / sharpness))
+  renderer.setPixelRatio(sharpness)
   renderer.toneMapping = NeutralToneMapping
   renderer.shadowMap.enabled = true
 
@@ -46,10 +49,15 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
   let visible = false
   let running = false
   let last = 0
+  let over = false
+  let compiling = false
 
   const loop = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.1)
+    const real = (now - last) / 1000
+    const dt = Math.min(real, 0.1)
     last = now
+    // Quadro atrasado: menos pixels, em vez de menos quadros.
+    if (pace.tick(real)) renderer.setPixelRatio(sharpness * pace.quality)
     const moving = options.frame(dt)
     renderer.render(scene, options.camera)
     if (!moving) stop()
@@ -88,25 +96,38 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
   return {
     scene,
     wake,
+    /** Compila os materiais em paralelo antes do primeiro quadro, sem congelar a página. */
     start() {
-      sizes.observe(canvas)
-      views.observe(canvas)
+      const begin = () => {
+        compiling = false
+        if (over) return release()
+        sizes.observe(canvas)
+        views.observe(canvas)
+      }
+      compiling = true
+      renderer.compileAsync(scene, options.camera).then(begin, begin)
     },
     dispose() {
+      over = true
       stop()
       sizes.disconnect()
       views.disconnect()
-      scene.traverse((object) => {
-        const mesh = object as Mesh
-        mesh.geometry?.dispose()
-        for (const material of [mesh.material ?? []].flat() as Material[]) {
-          ;(material as Material & { map?: Texture | null }).map?.dispose()
-          material.dispose()
-        }
-      })
-      environment.dispose()
-      renderer.dispose()
+      // A compilação em andamento ainda consulta os materiais.
+      if (!compiling) release()
     },
+  }
+
+  function release() {
+    scene.traverse((object) => {
+      const mesh = object as Mesh
+      mesh.geometry?.dispose()
+      for (const material of [mesh.material ?? []].flat() as Material[]) {
+        ;(material as Material & { map?: Texture | null }).map?.dispose()
+        material.dispose()
+      }
+    })
+    environment.dispose()
+    renderer.dispose()
   }
 }
 

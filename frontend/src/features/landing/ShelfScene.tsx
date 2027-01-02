@@ -147,11 +147,13 @@ export function ShelfScene({ children }: { children: ReactNode }) {
 
       const script = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
+        // Segue até a rolagem suavizada assentar, não só enquanto o dedo move.
+        onUpdate: () => hero.current?.wake(),
         scrollTrigger: {
           trigger: track.current,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: 0.35,
           onUpdate: (self) => hero.current?.scrolled(self.getVelocity() / innerHeight / 60),
         },
       })

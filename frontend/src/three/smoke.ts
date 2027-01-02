@@ -1,5 +1,6 @@
 import { drainAir, MAX_GUSTS, pushAir, readAir, watchAir, type Gust } from '../lib/air'
 import { requireGraphics } from '../lib/graphics'
+import { createPace } from '../lib/pace'
 
 /*
  * Fumaça por simulação de fluido na placa de vídeo: um campo de velocidade sem divergência
@@ -16,11 +17,14 @@ in vec2 uv; out vec4 result;
 uniform vec2 texel; uniform float aspect, dt;
 `
 
+/** Lado da textura de acaso: uma leitura filtrada vale pelos quatro sorteios de cada ponto. */
+const GRAIN = 256
 const NOISE = `
+uniform sampler2D grains;
 float hash(vec2 p) { p = fract(p * vec2(127.34, 311.7)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+  return textureLod(grains, (i + f + .5) / ${GRAIN}., 0.).x;
 }
 float fbm(vec2 p) {
   float sum = 0., size = .5;
@@ -119,11 +123,14 @@ void main() {
   show: `${NOISE}
 uniform sampler2D flow, smoke; uniform float time, strength;
 float eroded(vec2 at, vec2 speed) {
+  float thick = texture(smoke, at).x;
+  // Ar limpo não precisa de grão: é boa parte da tela.
+  if (thick < .004) return 0.;
   // O grão fino viaja com o ar em duas fases que se revezam, sem nunca esticar demais.
   vec2 p = at * vec2(aspect, 1.) * 5.5;
   float a = fract(time * .22), b = fract(time * .22 + .5);
   float fine = mix(fbm(p - speed * (a - .5) * 16.), fbm(p + 5.2 - speed * (b - .5) * 16.), abs(a * 2. - 1.));
-  return max(0., texture(smoke, at).x * (.55 + .95 * fine) - .05 * (1. - fine));
+  return max(0., thick * (.55 + .95 * fine) - .05 * (1. - fine));
 }
 void main() {
   vec2 speed = texture(flow, uv).xy;
@@ -154,11 +161,14 @@ interface Pair {
   write: Target
 }
 
-const STEP = 1 / 60
+/** A fumaça é lenta: 30 quadros por segundo bastam, e sobra placa de vídeo para o resto. */
+const STEP = 1 / 30
+/** Folga para não perder o quadro certo por frações de milissegundo. */
+const SLACK = 0.004
 /** Segundos sem ninguém mexer até a fumaça assentar dentro do sistema. */
 const REST = 4
 
-export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
+export function createSmoke(canvas: HTMLCanvasElement, still: boolean, failed: () => void) {
   requireGraphics()
   const gl = canvas.getContext('webgl2', {
     alpha: true,
@@ -182,9 +192,6 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
       gl.attachShader(program, compile(gl.FRAGMENT_SHADER, HEAD + source))
       gl.bindAttribLocation(program, 0, 'corner')
       gl.linkProgram(program)
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(`${name}: ${gl.getProgramInfoLog(program)}`)
-      }
       const places = new Map<string, WebGLUniformLocation | null>()
       return [name, { program, places }]
     }),
@@ -195,10 +202,27 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
   gl.enableVertexAttribArray(0)
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
 
-  const target = (width: number, height: number): Target => {
+  const grains = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, grains)
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R8,
+    GRAIN,
+    GRAIN,
+    0,
+    gl.RED,
+    gl.UNSIGNED_BYTE,
+    Uint8Array.from({ length: GRAIN * GRAIN }, () => Math.random() * 256),
+  )
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+
+  /** `flow` guarda dois valores por ponto; os outros campos, um só. */
+  const target = (width: number, height: number, channels: 1 | 2): Target => {
     const texture = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, texture)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.HALF_FLOAT, null)
+    const [inside, format] = channels === 2 ? [gl.RG16F, gl.RG] : [gl.R16F, gl.RED]
+    gl.texImage2D(gl.TEXTURE_2D, 0, inside, width, height, 0, format, gl.HALF_FLOAT, null)
     for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) {
       gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR)
     }
@@ -210,9 +234,9 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
     return { texture, buffer, width, height }
   }
-  const pair = (width: number, height: number): Pair => ({
-    read: target(width, height),
-    write: target(width, height),
+  const pair = (width: number, height: number, channels: 1 | 2): Pair => ({
+    read: target(width, height, channels),
+    write: target(width, height, channels),
   })
 
   let flow: Pair, smoke: Pair, pressure: Pair, curl: Target, divergence: Target, ahead: Target
@@ -233,6 +257,11 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
       return places.get(key)!
     }
     let unit = 0
+    if (name === 'show' || name === 'seed') {
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.bindTexture(gl.TEXTURE_2D, grains)
+      gl.uniform1i(at('grains'), unit++)
+    }
     gl.uniform1f(at('aspect'), aspect)
     gl.uniform1f(at('dt'), dt)
     gl.uniform2f(at('texel'), 1 / width, 1 / height)
@@ -257,7 +286,7 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
   }
 
   const coarse = matchMedia('(pointer: coarse)').matches
-  let quality = coarse ? 0.7 : 1
+  const pace = createPace(0.5)
 
   function build() {
     const width = canvas.clientWidth
@@ -268,6 +297,7 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
       gl.deleteFramebuffer(buffer)
     }
     aspect = width / height
+    const quality = (coarse ? 0.7 : 1) * pace.quality
     const shape = (short: number) => {
       const size = Math.round(short * quality)
       return aspect > 1
@@ -275,18 +305,20 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
         : ([size, Math.round(size / aspect)] as const)
     }
     const [w, h] = shape(128)
-    const [W, H] = shape(448)
-    flow = pair(w, h)
-    pressure = pair(w, h)
-    curl = target(w, h)
-    divergence = target(w, h)
-    smoke = pair(W, H)
-    ahead = target(W, H)
+    const [W, H] = shape(352)
+    flow = pair(w, h, 2)
+    pressure = pair(w, h, 1)
+    curl = target(w, h, 1)
+    divergence = target(w, h, 1)
+    smoke = pair(W, H, 1)
+    ahead = target(W, H, 1)
     made = [flow, pressure, smoke].flatMap((both) => [both.read, both.write])
     made.push(curl, divergence, ahead)
-    // A fumaça é macia: metade da resolução da tela basta e custa um quarto.
-    canvas.width = Math.round(width * 0.6 * quality)
-    canvas.height = Math.round(height * 0.6 * quality)
+    // A fumaça é macia: menos da metade da resolução da tela basta.
+    // Só a simulação encolhe de verdade: com menos pixels aqui apareceriam quadrados.
+    const sharp = 0.45 * Math.max(0.75, pace.quality)
+    canvas.width = Math.round(width * sharp)
+    canvas.height = Math.round(height * sharp)
     run('seed', flow.read, { wantsFlow: 1 })
     run('seed', smoke.read, { wantsFlow: 0 })
   }
@@ -305,7 +337,8 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
           h * 0.16 * Math.sin(turn * 1.7 + index) - (index === 1 ? h * 0.1 : index ? 0 : -h * 0.1),
         dy: -h * (0.16 + 0.14 * breath),
         radius: h * 0.11,
-        smoke: 0.02 + 0.03 * breath,
+        // Por passo da simulação.
+        smoke: (0.02 + 0.03 * breath) * 60 * STEP,
       }
     })
   }
@@ -341,7 +374,7 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
     )
     swap(flow)
     run('divergence', divergence, { flow: flow.read })
-    for (let index = 0; index < 16; index++) {
+    for (let index = 0; index < 12; index++) {
       run('pressure', pressure.write, { pressure: pressure.read, divergence })
       swap(pressure)
     }
@@ -366,10 +399,11 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
   }
 
   let strength = 0
-  const mirrors = new Set<CanvasRenderingContext2D>()
+  const mirrors = new Map<CanvasRenderingContext2D, { seen: boolean }>()
   function draw() {
     run('show', null, { flow: flow.read, smoke: smoke.read, time, strength })
-    for (const context of mirrors) {
+    for (const [context, { seen }] of mirrors) {
+      if (!seen) continue
       const { canvas: copy } = context
       if (copy.width !== canvas.width || copy.height !== canvas.height) {
         copy.width = canvas.width
@@ -384,24 +418,22 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
   let owed = 0
   let idle = 0
   let scroll = scrollY
-  let slow = 0
+  let shown = 0
 
   function loop(now: number) {
-    const real = (now - last) / 1000
-    const dt = Math.min(real, 1 / 20)
+    // Máquina que não acompanha: a simulação encolhe, em vez de travar a página.
+    if (pace.tick((now - last) / 1000)) build()
     last = now
+    if ((now - shown) / 1000 < STEP - SLACK) {
+      frame = requestAnimationFrame(loop)
+      return
+    }
+    const dt = Math.min((now - shown) / 1000, 1 / 15)
+    shown = now
     const { calm, paused } = readAir()
     const gusts = drainAir()
     idle = gusts.length || !calm ? 0 : idle + dt
     strength += ((calm ? 0.34 : 0.5) - strength) * (1 - Math.exp(-dt * 2))
-
-    // Máquina que não acompanha: a simulação encolhe uma vez, em vez de travar a página.
-    slow = real > 1 / 28 ? slow + 1 : Math.max(0, slow - 0.5)
-    if (slow > 50 && quality > 0.5) {
-      quality *= 0.7
-      slow = 0
-      build()
-    }
 
     // A rolagem arrasta o ar junto com a página.
     const moved = scrollY - scroll
@@ -411,22 +443,23 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
       Math.min(5, (moved / canvas.clientHeight / Math.max(dt, 0.008)) * 0.9),
     )
     // Perto de assentar, o tempo passa cada vez mais devagar.
-    const pace = Math.min(1, Math.max(0, REST + 1 - idle))
-    owed = Math.min(owed + dt * pace, STEP * 3)
+    const rate = Math.min(1, Math.max(0, REST + 1 - idle))
+    owed = Math.min(owed + dt * rate, STEP * 2)
     let sent: Gust[] = gusts
-    while (owed >= STEP) {
-      owed -= STEP
+    while (owed >= STEP - SLACK) {
+      owed = Math.max(0, owed - STEP)
       advance(STEP, [...springs(), ...sent], drift)
       sent = []
     }
     if (sent.length) blow(sent)
     draw()
-    frame = paused || pace === 0 ? 0 : requestAnimationFrame(loop)
+    frame = paused || rate === 0 ? 0 : requestAnimationFrame(loop)
   }
   const wake = () => {
-    if (still || frame || readAir().paused) return
+    if (still || frame || !made.length || readAir().paused) return
     idle = 0
     last = performance.now()
+    shown = last - STEP * 1000
     scroll = scrollY
     frame = requestAnimationFrame(loop)
   }
@@ -462,7 +495,25 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
     draw()
     wake()
   })
-  sizes.observe(canvas)
+  // Os programas compilam em paralelo; perguntar antes da hora congelaria a página.
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  let asking = 0
+  const begin = () => {
+    const linked = Object.values(programs)
+    if (
+      parallel &&
+      !linked.every(({ program }) =>
+        gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR),
+      )
+    ) {
+      asking = requestAnimationFrame(begin)
+      return
+    }
+    if (linked.every(({ program }) => gl.getProgramParameter(program, gl.LINK_STATUS))) {
+      sizes.observe(canvas)
+    } else failed()
+  }
+  asking = requestAnimationFrame(begin)
   const unwatch = watchAir(wake)
   if (!still) {
     addEventListener('pointermove', stir, quiet)
@@ -474,13 +525,20 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
     mirror(copy: HTMLCanvasElement) {
       const context = copy.getContext('2d')
       if (!context) return () => {}
-      mirrors.add(context)
+      const state = { seen: true }
+      mirrors.set(context, state)
+      const views = new IntersectionObserver(([entry]) => {
+        state.seen = entry!.isIntersecting
+      })
+      views.observe(copy)
       return () => {
+        views.disconnect()
         mirrors.delete(context)
       }
     },
     dispose() {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(asking)
       frame = 1
       listeners.abort()
       sizes.disconnect()
@@ -489,6 +547,7 @@ export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
         gl.deleteTexture(texture)
         gl.deleteFramebuffer(buffer)
       }
+      gl.deleteTexture(grains)
       for (const { program } of Object.values(programs)) gl.deleteProgram(program)
     },
   }

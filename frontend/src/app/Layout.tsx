@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeftRight, ChartColumn, House, LogOut, Package, User, type LucideIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
@@ -6,6 +7,7 @@ import { usePublicConfig } from '../features/auth/publicConfig'
 import { useLogout, type Me } from '../features/auth/session'
 import { ROLE_LABELS } from '../features/users/api'
 import { navigationFor, tabFor } from './navigation'
+import { prefetchScreen, WARM_SCREENS } from './prefetch'
 
 const ICONS: Record<string, LucideIcon> = {
   '/': House,
@@ -17,6 +19,18 @@ const ICONS: Record<string, LucideIcon> = {
 
 export function Layout({ me }: { me: Me }) {
   const logout = useLogout()
+  const client = useQueryClient()
+  // Entre apontar e clicar há tempo para os dados chegarem: a tela já abre pronta.
+  const ahead = (path: string) => {
+    const go = () => void prefetchScreen(client, path)
+    return { onPointerEnter: go, onPointerDown: go, onFocus: go }
+  }
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      for (const path of WARM_SCREENS) await prefetchScreen(client, path)
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [client])
   const retention = usePublicConfig().data?.retention_days
   const content = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
@@ -82,6 +96,7 @@ export function Layout({ me }: { me: Me }) {
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
+                {...ahead(item.to)}
                 className={({ isActive }) =>
                   `relative flex min-h-11 items-center rounded-control px-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 ${
                     isActive ? 'text-white' : 'text-ink/75 hover:text-ink'
@@ -140,6 +155,7 @@ export function Layout({ me }: { me: Me }) {
                 key={item.to}
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
+                {...ahead(item.to)}
                 className={`relative flex min-h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-control text-xs transition-[color,transform] duration-150 select-none active:scale-95 motion-reduce:transition-none ${
                   active ? 'font-semibold text-white' : 'text-ink/75'
                 }`}
