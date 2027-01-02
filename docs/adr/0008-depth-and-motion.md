@@ -32,7 +32,7 @@ genérico. O gráfico do painel era achatado: as maiores entradas deixavam os ou
 
 - O 3D pesa cerca de 180 kB comprimidos, baixados só por quem o vê, e para de desenhar quando nada
   se move ou a tela sai de vista.
-- Sem WebGL ou com movimento reduzido, tudo aparece em HTML, SVG e CSS, já no lugar.
+- Sem WebGL, sem placa de vídeo ou com movimento reduzido, tudo aparece em HTML, SVG e CSS, já no lugar.
 - A fumaça desenha sem parar na landing; no sistema, para cerca de 5 segundos depois do último
   movimento. Em máquina lenta a simulação reduz a própria resolução.
 - As flutuações e a fumaça da abertura têm botão de pausa.

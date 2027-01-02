@@ -142,7 +142,7 @@ Visual "Doca": escuro azul-marinho, com profundidade por volume (decisão em [do
   `#FF8A91` (esgotado e erro).
 - Fumaça atrás de toda a página (`src/three/smoke.ts`): simulação de fluido em WebGL 2, mexida
   pelo ponteiro, pela rolagem e pelos objetos (`src/lib/air.ts`). Na landing é contínua e tem
-  pausa; no sistema assenta quando ninguém mexe. Sem WebGL 2, névoa parada em CSS.
+  pausa; no sistema assenta quando ninguém mexe. Sem WebGL 2 ou sem placa de vídeo (`src/lib/graphics.ts`), névoa parada em CSS.
 - Superfícies de vidro: `.panel`, `.glass` (barras) e `.sheet` (diálogos); campos em `.well`. A
   tinta escura (`--tint`) garante 4,5:1 no texto: medir ao mudá-la. Respeitar
   `prefers-reduced-transparency` e `prefers-reduced-motion`.
@@ -151,7 +151,7 @@ Visual "Doca": escuro azul-marinho, com profundidade por volume (decisão em [do
 - Objetos 3D com luz de estúdio e relevo calculado na placa de vídeo (`src/three/studio.ts`), sem
   baixar textura.
 - Saldo e fluxo são caixas em 3D (`src/three/crates.ts`): a face da frente é a medida exata; só a
-  profundidade se move. Sem WebGL ou com movimento reduzido, as mesmas caixas em CSS (`.crate`).
+  profundidade se move. Sem WebGL, sem placa de vídeo ou com movimento reduzido, as mesmas caixas em CSS (`.crate`).
 - Movimento: Three.js (objetos), cannon-es (física) e GSAP (rolagem e texto), sempre carregando o
   3D sob demanda e parando quando nada se move ou está fora da tela. Interface em CSS, curta e só
   `transform`, `opacity` e `clip-path`. Rolagem nunca é travada; movimento contínuo tem pausa.

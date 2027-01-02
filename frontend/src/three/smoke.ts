@@ -1,4 +1,5 @@
 import { drainAir, MAX_GUSTS, pushAir, readAir, watchAir, type Gust } from '../lib/air'
+import { requireGraphics } from '../lib/graphics'
 
 /*
  * Fumaça por simulação de fluido na placa de vídeo: um campo de velocidade sem divergência
@@ -158,6 +159,7 @@ const STEP = 1 / 60
 const REST = 4
 
 export function createSmoke(canvas: HTMLCanvasElement, still: boolean) {
+  requireGraphics()
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     antialias: false,

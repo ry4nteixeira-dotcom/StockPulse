@@ -9,6 +9,7 @@ import {
   type Texture,
 } from 'three'
 
+import { requireGraphics } from '../lib/graphics'
 import { createStudio } from './studio'
 
 export interface StageOptions {
@@ -22,9 +23,10 @@ export interface StageOptions {
 
 /**
  * Tela 3D transparente que só trabalha quando está visível e algo se move.
- * Lança erro se o navegador não tiver WebGL; quem chama mostra a versão em HTML.
+ * Lança erro sem WebGL ou sem placa de vídeo; quem chama mostra a versão em HTML.
  */
 export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
+  requireGraphics()
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(
     Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.75 : 2),
