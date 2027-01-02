@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router'
 
+import { Filters } from '../../components/Filters'
 import { Field, SelectField } from '../../components/Field'
 import { Page } from '../../components/Page'
 import { TYPE_LABELS } from './api'
@@ -24,30 +25,36 @@ export function MovementsPage() {
     )
 
   return (
-    <Page title="Movimentações">
-      <div className="grid gap-3 sm:grid-cols-[14rem_10rem_10rem]">
-        <SelectField label="Tipo" value={type} onChange={(event) => set('tipo', event.target.value)}>
-          <option value="">Todos</option>
-          {Object.entries(TYPE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
-        <Field
-          label="De"
-          type="date"
-          required={false}
-          value={from}
-          onChange={(event) => set('de', event.target.value)}
-        />
-        <Field
-          label="Até"
-          type="date"
-          required={false}
-          value={to}
-          onChange={(event) => set('ate', event.target.value)}
-        />
+    <Page title="Histórico">
+      <div>
+        <Filters
+          active={[type, from, to].filter(Boolean).length}
+          onClear={() => setParams({}, { replace: true })}
+          className="sm:grid-cols-[14rem_10rem_10rem]"
+        >
+          <SelectField label="Tipo" value={type} onChange={(event) => set('tipo', event.target.value)}>
+            <option value="">Todos</option>
+            {Object.entries(TYPE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+          <Field
+            label="De"
+            type="date"
+            required={false}
+            value={from}
+            onChange={(event) => set('de', event.target.value)}
+          />
+          <Field
+            label="Até"
+            type="date"
+            required={false}
+            value={to}
+            onChange={(event) => set('ate', event.target.value)}
+          />
+        </Filters>
       </div>
       <History
         filters={{ type, date_from: from, date_to: to, page }}

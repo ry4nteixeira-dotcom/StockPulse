@@ -1,6 +1,6 @@
 import { ruler, stockState } from '../lib/stock'
 
-const FILL = { out: 'bg-danger', low: 'bg-beam', ok: 'bg-ink/35' }
+const FILL = { out: '', low: 'bg-beam', ok: 'bg-ink/35' }
 
 export function StockLabel({ current, minimum }: { current: number; minimum: number }) {
   const state = stockState(current, minimum)
@@ -18,11 +18,11 @@ export function StockRuler({ current, minimum }: { current: number; minimum: num
   return (
     <div
       aria-hidden
-      className={`relative h-2 w-full ${kind === 'out' ? 'bg-danger/25' : 'bg-ink/10'}`}
+      className={`relative h-2.5 w-full rounded-[3px] ${kind === 'out' ? 'border border-danger' : 'bg-ink/10'}`}
     >
-      <div className={`stock-level h-full ${FILL[kind]}`} style={{ width: `${level}%` }} />
+      <div className={`stock-level h-full rounded-[2px] ${FILL[kind]}`} style={{ width: `${level}%` }} />
       {minimum > 0 && (
-        <div className="absolute -top-1 h-4 w-0.5 bg-ink" style={{ left: `${mark}%` }} />
+        <div className="absolute -top-1 h-4.5 w-0.5 bg-ink" style={{ left: `${mark}%` }} />
       )}
     </div>
   )

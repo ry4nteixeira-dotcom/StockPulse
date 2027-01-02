@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
+import { Smoke } from '../components/Smoke'
 import { ServerUnavailable } from '../components/ServerUnavailable'
 import { AuditPage } from '../features/audit/AuditPage'
 import { AccountPage } from '../features/auth/AccountPage'
@@ -7,6 +8,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { NewPasswordPage } from '../features/auth/NewPasswordPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useSession } from '../features/auth/session'
+import { LandingPage } from '../features/landing/LandingPage'
 import { ProductPage } from '../features/catalog/ProductPage'
 import { ProductsPage } from '../features/catalog/ProductsPage'
 import { MovementsPage } from '../features/inventory/MovementsPage'
@@ -16,6 +18,15 @@ import { UsersPage } from '../features/users/UsersPage'
 import { Layout } from './Layout'
 
 export function App() {
+  return (
+    <>
+      <Smoke />
+      <Screens />
+    </>
+  )
+}
+
+function Screens() {
   const session = useSession()
 
   if (session.isPending) {
@@ -38,7 +49,7 @@ export function App() {
             <Route path="produtos" element={<ProductsPage isAdmin={me.user.role === 'admin'} />} />
             <Route path="produtos/:id" element={<ProductPage isAdmin={me.user.role === 'admin'} />} />
             <Route path="movimentacoes" element={<MovementsPage />} />
-            <Route path="relatorios" element={<ReportsPage />} />
+            <Route path="relatorios" element={<ReportsPage isAdmin={me.user.role === 'admin'} />} />
             {me.user.role === 'admin' && <Route path="auditoria" element={<AuditPage />} />}
             <Route path="conta" element={<AccountPage me={me} />} />
             {me.user.role === 'admin' && (
@@ -48,6 +59,7 @@ export function App() {
           </Route>
         ) : (
           <>
+            <Route index element={<LandingPage />} />
             <Route path="/entrar" element={<LoginPage />} />
             <Route path="/cadastro" element={<RegisterPage />} />
             <Route path="*" element={<Navigate to="/entrar" replace />} />

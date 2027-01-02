@@ -6,7 +6,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 
-const CONTROL = 'mt-1 min-h-11 w-full rounded border border-ink/55 bg-sheet px-3 py-2'
+const CONTROL = 'mt-1 min-h-11 w-full rounded-control border border-ink/45 well px-3 py-2 transition-colors duration-150 hover:border-ink/70'
 
 interface Labelled {
   label: string

@@ -53,6 +53,8 @@ export function useRegisterMovement() {
       Promise.all([
         client.invalidateQueries({ queryKey: ['products'] }),
         client.invalidateQueries({ queryKey: ['movements'] }),
+        client.invalidateQueries({ queryKey: ['dashboard'] }),
+        client.invalidateQueries({ queryKey: ['reports'] }),
       ]),
   })
 }

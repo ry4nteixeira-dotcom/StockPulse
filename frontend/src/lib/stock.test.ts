@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ruler, stockState } from './stock'
+import { ruler, stepQuantity, stockState } from './stock'
 
 describe('stockState', () => {
   it('is out of stock at zero, whatever the minimum', () => {
@@ -29,5 +29,23 @@ describe('ruler', () => {
 
   it('handles a product with no stock and no minimum', () => {
     expect(ruler(0, 0)).toEqual({ level: 0, mark: 0 })
+  })
+})
+
+describe('stepQuantity', () => {
+  it('adds and removes one', () => {
+    expect(stepQuantity('8', 1, 1)).toBe('9')
+    expect(stepQuantity('8', -1, 1)).toBe('7')
+  })
+
+  it('starts from the smallest value when nothing useful was typed', () => {
+    expect(stepQuantity('', 1, 1)).toBe('1')
+    expect(stepQuantity('', 1, 0)).toBe('0')
+    expect(stepQuantity('2,5', -1, 1)).toBe('1')
+  })
+
+  it('stays inside the limits', () => {
+    expect(stepQuantity('1', -1, 1)).toBe('1')
+    expect(stepQuantity('1000000000', 1, 1)).toBe('1000000000')
   })
 })

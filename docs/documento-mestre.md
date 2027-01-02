@@ -191,7 +191,7 @@ Data          Responsável   Justificativa        Entrada   Saída   Saldo
 
 No celular, cada linha vira um bloco com nome, saldo e régua; a ação de movimentar permanece visível.
 
-**Sem Three.js, WebGL ou GSAP.** Cena 3D ou animação por rolagem não ajudam ninguém a controlar estoque, pesam no carregamento e são efeitos desnecessários para uma ferramenta de operação. O acabamento virá de tipografia, tabelas, régua e estados bem resolvidos.
+**Three.js e GSAP, por decisão do dono do projeto (01/01/2027).** A regra original os excluía. Entram na landing, na prateleira e no gráfico, carregados sob demanda e com versão sem 3D; ver [ADR 0008](adr/0008-depth-and-motion.md).
 
 ## 10. Endpoints principais (`/api/v1`)
 

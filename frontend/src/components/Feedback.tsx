@@ -26,7 +26,7 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
 
 export function Loading({ children = 'Carregando…' }: { children?: string }) {
   return (
-    <p role="status" className="py-6 text-ink/75">
+    <p role="status" className="late py-6 text-ink/75">
       {children}
     </p>
   )

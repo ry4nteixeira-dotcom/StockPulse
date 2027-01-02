@@ -16,7 +16,7 @@ export function History({ filters, onPage, empty, showProduct }: HistoryProps) {
   if (movements.isError) {
     return <LoadError error={movements.error} onRetry={() => void movements.refetch()} />
   }
-  if (movements.data.total === 0) return <p className="bg-sheet px-4 py-6">{empty}</p>
+  if (movements.data.total === 0) return <p className="panel px-4 py-6">{empty}</p>
   return (
     <>
       <MovementTable items={movements.data.items} showProduct={showProduct} />

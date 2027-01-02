@@ -1,3 +1,4 @@
+import { dayOf } from './date'
 import { formatMoney } from './money'
 
 const ACTIONS: Record<string, string> = {
@@ -64,4 +65,31 @@ export function describeChanges(before: Values | null, after: Values | null): st
     lines.push(`${label}: ${old}${show(field, value)}`)
   }
   return lines
+}
+
+interface Entry {
+  created_at: string
+  action: string
+  actor_name?: string | null
+}
+
+/**
+ * Separa por dia e junta acessos repetidos em sequência da mesma pessoa. Nada se perde: cada
+ * grupo guarda todos os registros. Só os de acesso se juntam, porque não têm detalhes.
+ */
+export function groupByDay<T extends Entry>(logs: T[]): { day: string; entries: T[][] }[] {
+  const days: { day: string; entries: T[][] }[] = []
+  for (const log of logs) {
+    const day = dayOf(log.created_at)
+    if (days.at(-1)?.day !== day) days.push({ day, entries: [] })
+    const { entries } = days.at(-1)!
+    const last = entries.at(-1)?.[0]
+    const repeated =
+      log.action.startsWith('auth.') &&
+      last?.action === log.action &&
+      last.actor_name === log.actor_name
+    if (repeated) entries.at(-1)!.push(log)
+    else entries.push([log])
+  }
+  return days
 }

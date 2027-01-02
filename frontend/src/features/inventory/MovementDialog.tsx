@@ -1,21 +1,32 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { ErrorNotice } from '../../components/Feedback'
 import { Field } from '../../components/Field'
-import { StockRuler } from '../../components/StockRuler'
+import { Segmented } from '../../components/Segmented'
+import { Stepper } from '../../components/Stepper'
 import { formValues } from '../../lib/form'
+import { gsap, useGSAP } from '../../lib/gsap'
 import { ApiError, api } from '../../lib/http'
+import { prefersReducedMotion } from '../../lib/motion'
 import { requestKeys } from '../../lib/requestKeys'
 import { previewStock, type MovementType } from '../../lib/stock'
 import type { Product } from '../catalog/api'
 import { TYPE_LABELS, useRegisterMovement, type Movement } from './api'
+import { MovementPreview } from './MovementPreview'
 
 const DONE: Record<MovementType, string> = {
   in: 'Entrada registrada',
   out: 'Saída registrada',
   adjustment: 'Ajuste registrado',
+}
+
+/** O que cada tipo quer dizer, na hora de escolher. */
+const MEANING: Record<MovementType, string> = {
+  in: 'Mercadoria que chegou. Soma ao saldo.',
+  out: 'Venda ou uso. Não passa do saldo.',
+  adjustment: 'O saldo passa a ser o que foi contado.',
 }
 
 interface MovementDialogProps {
@@ -35,6 +46,16 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
   const preview = previewStock(balance, type, quantity)
   const short = preview !== null && preview < 0
   const types: MovementType[] = isAdmin ? ['in', 'out', 'adjustment'] : ['in', 'out']
+
+  // Recusa na hora: o campo treme uma vez, junto com o aviso escrito.
+  const field = useRef<HTMLDivElement>(null)
+  useGSAP(
+    () => {
+      if (!short || prefersReducedMotion()) return
+      gsap.to(field.current, { keyframes: { x: [0, 9, -7, 5, -3, 0] }, duration: 0.38, ease: 'power1.out' })
+    },
+    { dependencies: [short], revertOnUpdate: true },
+  )
 
   const done = (movement: Movement) =>
     onDone(
@@ -66,56 +87,29 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
   return (
     <Dialog side title={`Movimentar ${product.name}`} onClose={onClose}>
       <form
-        className="space-y-4"
+        className="space-y-5"
         onSubmit={(event) => submit(formValues(event).reason ?? '')}
       >
-        <fieldset>
-          <legend className="font-medium">Tipo</legend>
-          <div className="mt-1 flex flex-wrap gap-4">
-            {types.map((option) => (
-              <label key={option} className="flex min-h-11 items-center gap-2">
-                <input
-                  type="radio"
-                  name="type"
-                  value={option}
-                  checked={type === option}
-                  onChange={() => {
-                    setType(option)
-                    register.reset()
-                  }}
-                />
-                {TYPE_LABELS[option]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <Field
-          label={type === 'adjustment' ? 'Quantidade contada' : 'Quantidade'}
-          type="number"
-          inputMode="numeric"
-          min={type === 'adjustment' ? 0 : 1}
-          max={1_000_000_000}
-          step={1}
-          value={quantity}
-          onChange={(event) => setQuantity(event.target.value)}
-          data-autofocus
+        <Segmented
+          legend="Tipo de movimentação"
+          name="type"
+          options={types.map((option) => ({ value: option, label: TYPE_LABELS[option] }))}
+          value={type}
+          onChange={(option) => {
+            setType(option)
+            register.reset()
+          }}
         />
-        <div aria-live="polite" className="bg-floor p-3">
-          <p>
-            Saldo atual <strong className="tabular-nums">{balance}</strong>
-            {preview !== null && !short && (
-              <>
-                , passa a <strong className="tabular-nums">{preview}</strong>
-              </>
-            )}
-          </p>
-          <div className="mt-2">
-            <StockRuler
-              current={preview === null || short ? balance : preview}
-              minimum={product.min_stock}
-            />
-          </div>
-          {short && <p className="mt-2 text-danger">A saída é maior que o saldo.</p>}
+        <p className="text-ink/80">{MEANING[type]}</p>
+        <MovementPreview balance={balance} preview={preview} minimum={product.min_stock} />
+        <div ref={field}>
+          <Stepper
+            label={type === 'adjustment' ? 'Quantidade contada' : 'Quantidade'}
+            min={type === 'adjustment' ? 0 : 1}
+            value={quantity}
+            onChange={setQuantity}
+            describedBy={short ? 'stock-short' : undefined}
+          />
         </div>
         <Field
           label="Justificativa"
@@ -126,7 +120,7 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
           hint="Fica no histórico e não pode ser alterada. Ex.: compra semanal."
         />
         <ErrorNotice error={register.error} />
-        <Button type="submit" disabled={register.isPending || short}>
+        <Button type="submit" className="w-full" disabled={register.isPending || short}>
           {register.isPending ? 'Registrando…' : `Registrar ${TYPE_LABELS[type].toLowerCase()}`}
         </Button>
       </form>

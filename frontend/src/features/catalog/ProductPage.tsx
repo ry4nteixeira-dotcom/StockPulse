@@ -17,7 +17,7 @@ export function ProductPage({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <>
-      <nav className="mx-auto max-w-5xl px-4 pt-4 sm:px-6">
+      <nav className="mx-auto max-w-6xl px-4 pt-2 sm:px-6">
         <Link className="inline-block py-2.5 font-medium text-structure underline" to="/produtos">
           Voltar para produtos
         </Link>
@@ -69,7 +69,7 @@ function ProductDetails({ product, isAdmin }: { product: Product; isAdmin: boole
     >
       <Success message={message} />
       <ErrorNotice error={setActive.error} />
-      <section aria-label="Saldo" className="bg-sheet p-4 sm:p-6">
+      <section aria-label="Saldo" className="panel p-4 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p>
             <span className="condensed text-6xl font-semibold tabular-nums">

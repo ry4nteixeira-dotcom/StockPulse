@@ -1,20 +1,72 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/standard.css';
 
+/* Doca: azul-marinho. Laranja continua querendo dizer só "repor". */
 @theme {
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #16213a;
-  --color-structure: #1d4e9e;
-  --color-beam: #e4601b;
-  --color-beam-ink: #b5430f;
-  --color-danger: #b3202a;
-  --color-floor: #eef1f5;
-  --color-sheet: #ffffff;
+  --color-floor: #0a1122;
+  --color-sheet: #121c33;
+  --color-ink: #eef3ff;
+  --color-action: #2f66d8;
+  --color-structure: #97b8ff;
+  --color-beam: #ff8440;
+  --color-beam-ink: #ff9c5e;
+  --color-danger: #ff8a91;
+  --color-paper: #e6ecf8;
+
+  /* Entradas e saídas no gráfico: par validado para daltonismo e contraste no fundo escuro. */
+  --color-flow-in: #5b8cff;
+  --color-flow-out: #1fb39c;
+
+  /*
+   * Cantos firmes, como os das caixas: 8 px no que se clica, 14 px nas superfícies. A folga de
+   * 6 px das barras deixa os dois concêntricos.
+   */
+  --radius-control: 8px;
+  --radius-surface: 14px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 6rem;
 }
 
 body {
   @apply bg-floor text-ink font-sans antialiased;
+  min-height: 100dvh;
+}
+
+button,
+summary,
+a {
+  touch-action: manipulation;
+}
+
+button,
+summary {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 :focus-visible {
@@ -22,20 +74,335 @@ body {
   outline-offset: 2px;
 }
 
+@layer components {
+  /*
+   * Vidro: fosco, com a luz entrando pela quina de cima à esquerda, a borda acesa e a espessura
+   * marcada embaixo. A fumaça passa por trás. O fundo escuro garante o contraste do texto.
+   */
+  .panel,
+  .glass,
+  .sheet {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(
+          128deg,
+          rgb(206 222 255 / 0.05),
+          rgb(206 222 255 / 0.02) 30%,
+          transparent 62%
+        )
+        padding-box,
+      linear-gradient(var(--tint), var(--tint)) padding-box,
+      linear-gradient(
+          150deg,
+          rgb(226 237 255 / 0.62),
+          rgb(160 190 255 / 0.14) 32%,
+          rgb(160 190 255 / 0.1) 68%,
+          rgb(200 218 255 / 0.36)
+        )
+        border-box;
+    backdrop-filter: blur(var(--frost)) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 rgb(232 241 255 / 0.26),
+      inset 0 -14px 28px -18px rgb(150 185 255 / 0.22),
+      0 30px 60px -28px rgb(1 4 14 / 0.95),
+      0 2px 8px rgb(1 4 14 / 0.35);
+  }
+
+  .panel {
+    --tint: rgb(14 24 49 / 0.64);
+    --frost: 22px;
+    border-radius: var(--radius-surface);
+  }
+
+  /* Barras passam por cima de texto: desfoque maior e fundo um pouco mais fechado. */
+  .glass {
+    --tint: rgb(15 26 53 / 0.68);
+    --frost: 28px;
+  }
+
+  .sheet {
+    --tint: rgb(14 23 46 / 0.72);
+    --frost: 36px;
+  }
+
+  /* Botão cheio: a quina de cima pega luz e a de baixo faz sombra, como a tampa de uma caixa. */
+  .raised {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -2px 0 rgb(4 12 40 / 0.28),
+      0 6px 14px -6px rgb(1 4 14 / 0.8);
+  }
+
+  /* Área de toque de 44 px num link de texto, sem afastar as linhas. */
+  .hit {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -0.625rem 0;
+    }
+  }
+
+  input[type='number'] {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+      appearance: none;
+    }
+  }
+
+  /* Filtros no celular: recolhidos até o botão abrir. */
+  .filters {
+    @media (width < 40rem) {
+      height: 0;
+      overflow: clip;
+      visibility: hidden;
+
+      &[data-open='true'] {
+        height: auto;
+        visibility: visible;
+      }
+    }
+  }
+
+  /* Poço: campo ou faixa rebaixada dentro do vidro. */
+  .well {
+    background: rgb(5 10 24 / 0.5);
+    box-shadow:
+      inset 0 2px 6px rgb(1 4 14 / 0.6),
+      inset 0 -1px 0 rgb(214 228 255 / 0.1);
+  }
+
+  /* Vão da prateleira: caixa de vidro vista de frente, mais escura no fundo. */
+  .vitrine {
+    border: 1px solid rgb(190 212 255 / 0.2);
+    border-bottom: 0;
+    background:
+      linear-gradient(118deg, rgb(222 234 255 / 0.13), transparent 30%),
+      linear-gradient(rgb(6 12 28 / 0.68), rgb(14 24 52 / 0.44));
+    backdrop-filter: blur(12px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgb(232 241 255 / 0.22),
+      inset 0 16px 26px -14px rgb(0 0 0 / 0.7);
+  }
+
+  .board {
+    background: linear-gradient(rgb(166 196 255 / 0.5), rgb(84 118 190 / 0.42));
+    box-shadow:
+      inset 0 1px 0 rgb(232 241 255 / 0.75),
+      inset 0 -1px 0 rgb(200 220 255 / 0.3),
+      0 14px 18px -6px rgb(0 0 0 / 0.7);
+  }
+
+  /* Sem WebGL 2: névoa parada no lugar da fumaça. */
+  .haze {
+    background:
+      radial-gradient(60% 50% at 12% 88%, rgb(98 132 214 / 0.34), transparent),
+      radial-gradient(50% 60% at 92% 70%, rgb(80 112 190 / 0.3), transparent),
+      radial-gradient(70% 40% at 55% 20%, rgb(64 92 168 / 0.22), transparent);
+  }
+
+  /* Tabelas só arredondam com bordas separadas; a divisão passa para as células. */
+  table.panel {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: clip;
+
+    thead th {
+      border-bottom: 1px solid rgb(198 216 255 / 0.2);
+    }
+
+    tbody tr + tr > *,
+    tfoot tr > * {
+      border-top: 1px solid rgb(198 216 255 / 0.11);
+    }
+  }
+
+  /*
+   * Caixa com tampa e lateral, a mesma na prateleira e no gráfico. A face da frente é a
+   * medida; a profundidade fica para fora dela, à direita e acima.
+   */
+  .crate {
+    --depth: 10px;
+    position: absolute;
+    inset: 0;
+    background: var(--front);
+    transform: translateY(var(--y, 0));
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+    }
+
+    &::before {
+      inset: auto 0 100%;
+      height: var(--depth);
+      background: var(--front);
+      filter: brightness(1.35);
+      transform: skewX(-45deg);
+      transform-origin: bottom left;
+    }
+
+    &::after {
+      inset: 0 auto 0 100%;
+      width: var(--depth);
+      background: var(--front);
+      filter: brightness(0.55);
+      transform: skewY(-45deg);
+      transform-origin: top left;
+    }
+  }
+
+  /* Emendas das caixas empilhadas. */
+  .crate-stack {
+    background:
+      repeating-linear-gradient(to top, transparent 0 22px, rgb(4 9 24 / 0.32) 22px 24px),
+      var(--front);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .panel,
+  .glass,
+  .sheet {
+    background: var(--color-sheet);
+    border-color: rgb(198 216 255 / 0.3);
+    backdrop-filter: none;
+  }
+
+  .well {
+    background: var(--color-floor);
+  }
+
+  .smoke,
+  .haze {
+    display: none;
+  }
+}
+
 /* Largura condensada para títulos e saldos, como em etiqueta de prateleira. */
 .condensed {
   font-stretch: 75%;
 }
 
-/* Ao movimentar, a régua vai do saldo antigo ao novo. */
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Ao movimentar, a régua vai do saldo antigo ao novo. */
   .stock-level {
-    transition: width 400ms ease-out;
+    transition: width 500ms var(--ease-out);
+  }
+
+  /* As caixas sobem do chão na primeira vez e depois vão de um nível ao outro. */
+  .crate {
+    transition: transform 700ms var(--ease-out);
+    transition-delay: calc(var(--order, 0) * 18ms);
+
+    @starting-style {
+      transform: translateY(calc(100% + var(--depth)));
+    }
+  }
+
+  .crate.from-above {
+    @starting-style {
+      transform: translateY(-100%);
+    }
+  }
+
+  /* Número que acabou de mudar. */
+  .tick {
+    display: inline-block;
+    transition:
+      transform 320ms var(--ease-out),
+      opacity 320ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(0.35em);
+    }
+  }
+
+  /* Troca de tela: só opacidade, curta, porque acontece muitas vezes por dia. */
+  .page-in {
+    transition: opacity 180ms ease;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  /* Se a resposta vier rápido, o aviso de carregamento nem aparece. */
+  .late {
+    animation: late 200ms 250ms both;
+  }
+
+  .filters {
+    transition:
+      height 260ms var(--ease-out),
+      visibility 260ms;
+  }
+
+  .faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 260ms var(--ease-out),
+      content-visibility 260ms allow-discrete;
+  }
+
+  .faq[open]::details-content {
+    height: auto;
+  }
+
+  dialog {
+    transition:
+      transform 260ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+
+    &::backdrop {
+      transition: opacity 200ms var(--ease-out);
+    }
+  }
+
+  dialog.side {
+    transition: transform 380ms var(--ease-drawer);
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+
+    dialog[open].side {
+      opacity: 1;
+      transform: translateX(100%);
+    }
+
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
 
-/* Entradas e saídas no gráfico: par validado para daltonismo e contraste. */
-@theme {
-  --color-flow-in: #1d4e9e;
-  --color-flow-out: #00897b;
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Linha de título que sobe de trás de uma máscara: a folga evita cortar g, p e ç. */
+.line-mask {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+/* No gráfico a profundidade acompanha a largura da barra. */
+.crate.flow {
+  --depth: 4px;
+
+  @media (width >= 48rem) {
+    --depth: 9px;
+  }
 }
