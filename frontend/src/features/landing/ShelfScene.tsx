@@ -46,7 +46,7 @@ const ITEMS: Item[] = [
     current: 6,
     minimum: 5,
     wide: { x: 0.03, y: 0.84, size: 0.46, depth: 1.2 },
-    tall: { x: 0.02, y: 0.9, size: 0.52, depth: 1.2 },
+    tall: { x: -0.08, y: 0.94, size: 0.5, depth: 1.2 },
   },
   {
     name: 'socket',
@@ -70,7 +70,7 @@ const ITEMS: Item[] = [
     current: 240,
     minimum: 100,
     wide: { x: 0.79, y: 0.82, size: 0.28, depth: 0.8 },
-    tall: { x: 0.76, y: 0.91, size: 0.34, depth: 0.8 },
+    tall: { x: 0.86, y: 0.95, size: 0.32, depth: 0.8 },
   },
   {
     name: 'glasses',
