@@ -1,8 +1,6 @@
 interface Item {
   to: string
   label: string
-  /** Rótulo em telas estreitas. */
-  short?: string
   /** Aparece na barra inferior do celular. As outras telas ficam em "Conta". */
   tab?: boolean
 }
@@ -12,7 +10,7 @@ export function navigationFor(role: string): Item[] {
   return [
     { to: '/', label: 'Início', tab: true },
     { to: '/produtos', label: 'Produtos', tab: true },
-    { to: '/movimentacoes', label: 'Movimentações', short: 'Histórico', tab: true },
+    { to: '/movimentacoes', label: 'Histórico', tab: true },
     { to: '/relatorios', label: 'Relatórios', tab: true },
     ...(role === 'admin'
       ? [
@@ -20,7 +18,7 @@ export function navigationFor(role: string): Item[] {
           { to: '/auditoria', label: 'Auditoria' },
         ]
       : []),
-    { to: '/conta', label: 'Minha conta', short: 'Conta', tab: true },
+    { to: '/conta', label: 'Conta', tab: true },
   ]
 }
 

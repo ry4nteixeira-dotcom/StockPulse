@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
+import { Smoke } from '../components/Smoke'
 import { ServerUnavailable } from '../components/ServerUnavailable'
 import { AuditPage } from '../features/audit/AuditPage'
 import { AccountPage } from '../features/auth/AccountPage'
@@ -17,6 +18,15 @@ import { UsersPage } from '../features/users/UsersPage'
 import { Layout } from './Layout'
 
 export function App() {
+  return (
+    <>
+      <Smoke />
+      <Screens />
+    </>
+  )
+}
+
+function Screens() {
   const session = useSession()
 
   if (session.isPending) {

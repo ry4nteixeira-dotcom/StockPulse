@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
+import { Counter } from '../../components/Counter'
 import { LoadError, Loading, Success } from '../../components/Feedback'
 import { Page } from '../../components/Page'
 import { formatMoney } from '../../lib/money'
-import { shelfOrder, totalUnits } from '../../lib/shelf'
+import { formatNumber } from '../../lib/number'
+import { restockStatus, shelfOrder, totalUnits } from '../../lib/shelf'
 import { useAllProducts, type Product } from '../catalog/api'
 import { MovementDialog } from '../inventory/MovementDialog'
 import { MovementTable } from '../inventory/MovementTable'
@@ -50,38 +52,50 @@ function Overview({ data, isAdmin }: { data: Dashboard; isAdmin: boolean }) {
     )
   }
 
-  const figures = [
-    ...(stock.data
-      ? [{ value: totalUnits(stock.data), label: 'unidades em estoque' }]
-      : []),
-    { value: data.products, label: data.products === 1 ? 'produto ativo' : 'produtos ativos' },
-    { value: data.low_stock, label: 'abaixo do mínimo', color: 'text-beam-ink' },
-    { value: data.out_of_stock, label: data.out_of_stock === 1 ? 'esgotado' : 'esgotados', color: 'text-danger' },
-  ]
+  const units = stock.data && totalUnits(stock.data)
+  const restock = stock.data && restockStatus(stock.data)
   return (
     <>
-      <ul className="flex flex-wrap gap-x-10 gap-y-2">
-        {figures.map((figure) => (
-          <li key={figure.label} className="flex items-baseline gap-2">
-            <span
-              className={`condensed text-4xl font-semibold tabular-nums ${
-                figure.value > 0 ? (figure.color ?? '') : ''
-              }`}
-            >
-              {figure.value}
+      <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+        {/* A primeira leitura é o que pede ação. Guarda a altura enquanto os produtos carregam. */}
+        <p className="flex min-h-18 items-end gap-4 sm:min-h-24">
+          {restock && restock.count > 0 && (
+            <>
+              <span className="condensed text-7xl leading-none font-semibold text-beam-ink tabular-nums sm:text-8xl">
+                <Counter value={restock.count} />
+              </span>
+              <span className="pb-1.5 text-xl leading-tight sm:pb-2.5">
+                <span className="font-semibold">
+                  {restock.count === 1 ? 'produto para repor' : 'produtos para repor'}
+                </span>
+                <span className="block text-ink/80">{restock.detail}</span>
+              </span>
+            </>
+          )}
+          {restock?.count === 0 && (
+            <span className="condensed text-5xl leading-none font-semibold sm:text-6xl">
+              Nada para repor
             </span>
-            {figure.label}
-          </li>
-        ))}
-      </ul>
-      <p className="wrap-anywhere">
-        <strong className="tabular-nums">{formatMoney(data.stock_value)}</strong> em estoque, a
-        preço de custo.
-      </p>
+          )}
+        </p>
+        <p className="wrap-anywhere text-ink/80">
+          {units !== undefined && (
+            <>
+              <strong className="text-ink tabular-nums">{formatNumber(units)}</strong>{' '}
+              {units === 1 ? 'unidade' : 'unidades'} em{' '}
+            </>
+          )}
+          {data.products} {data.products === 1 ? 'produto ativo' : 'produtos ativos'}
+          <span className="block">
+            <strong className="text-ink tabular-nums">{formatMoney(data.stock_value)}</strong> em
+            estoque, a preço de custo
+          </span>
+        </p>
+      </div>
 
-      <section className="panel space-y-4 p-4 sm:p-5">
+      <section className="space-y-4 pt-4 sm:pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 ref={heading} tabIndex={-1} className="condensed text-2xl font-semibold">
+          <h2 ref={heading} tabIndex={-1} className="condensed text-3xl font-semibold">
             Prateleira
           </h2>
           <p className="text-sm text-ink/70">
@@ -115,14 +129,14 @@ function Overview({ data, isAdmin }: { data: Dashboard; isAdmin: boolean }) {
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="condensed text-2xl font-semibold">Entradas e saídas nos últimos 30 dias</h2>
+      <section className="space-y-3 pt-8">
+        <h2 className="condensed text-3xl font-semibold">Entradas e saídas</h2>
         <p className="text-sm text-ink/75">Em unidades. Ajustes de inventário não entram aqui.</p>
         <FlowChart days={data.daily} />
       </section>
 
-      <section className="space-y-3">
-        <h2 className="condensed text-2xl font-semibold">Últimas movimentações</h2>
+      <section className="space-y-3 pt-8">
+        <h2 className="condensed text-3xl font-semibold">Últimas movimentações</h2>
         {data.recent_movements.length === 0 ? (
           <p className="panel px-4 py-4">Nenhuma movimentação ainda.</p>
         ) : (

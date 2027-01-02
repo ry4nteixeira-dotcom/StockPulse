@@ -22,3 +22,11 @@ export function previewStock(current: number, type: MovementType, typed: string)
   if (value === 0) return null
   return type === 'in' ? current + value : current - value
 }
+
+export const MAX_QUANTITY = 1_000_000_000
+
+/** Um a mais ou a menos do que está digitado, dentro dos limites. */
+export function stepQuantity(typed: string, delta: 1 | -1, min: number): string {
+  if (!/^\d+$/.test(typed)) return String(min)
+  return String(Math.min(MAX_QUANTITY, Math.max(min, Number(typed) + delta)))
+}

@@ -1,10 +1,9 @@
-import { Link } from 'react-router'
-
 import { formatDateTime } from '../../lib/date'
+import { ProductLink } from '../catalog/ProductLink'
 import type { Movement } from './api'
 
-const NUMBER = 'px-1 py-2 text-right align-top tabular-nums sm:px-4'
-const WIDE = 'hidden px-4 py-2 align-top md:table-cell'
+const NUMBER = 'px-1 py-2 text-right align-baseline tabular-nums last:pr-3 sm:px-4'
+const WIDE = 'hidden px-4 py-2 align-baseline lg:table-cell'
 
 /** Ficha de estoque: entrada, saída e saldo em colunas, do mais recente ao mais antigo. */
 export function MovementTable({
@@ -15,12 +14,7 @@ export function MovementTable({
   showProduct?: boolean
 }) {
   const product = (movement: Movement) => (
-    <Link
-      className="inline-block py-1.5 text-structure underline wrap-anywhere"
-      to={`/produtos/${movement.product_id}`}
-    >
-      {movement.product_name}
-    </Link>
+    <ProductLink id={movement.product_id} name={movement.product_name} />
   )
   const note = (movement: Movement) => (
     <>
@@ -47,9 +41,9 @@ export function MovementTable({
       <tbody className="divide-y divide-ink/15">
         {items.map((movement) => (
           <tr key={movement.id}>
-            <td className="px-3 py-2 align-top sm:px-4">
+            <td className="px-3 py-2 align-baseline sm:px-4">
               <span className="tabular-nums sm:whitespace-nowrap">{formatDateTime(movement.created_at)}</span>
-              <div className="text-sm md:hidden">
+              <div className="text-sm lg:hidden">
                 {showProduct && <p>{product(movement)}</p>}
                 <p className="wrap-anywhere">{movement.user_name}</p>
                 <p className="text-ink/75">{note(movement)}</p>

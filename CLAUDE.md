@@ -32,7 +32,7 @@ critérios atendidos, o escopo está congelado: só correções.
 **Fora:** compras, fornecedores, vendas, fiscal, IA, múltiplos depósitos, lotes, código
 de barras, quantidades fracionadas, exportação, e-mail, 2FA, login social, tempo real,
 alternância de tema, i18n, papéis customizáveis, Redis, filas, microsserviços, JWT, RLS,
-repositórios genéricos, Three.js e GSAP.
+repositórios genéricos.
 
 ## Fases
 
@@ -135,16 +135,36 @@ falha no meio da transação e abuso, não só o caminho feliz.
 
 ## Interface
 
-Visual "Doca": escuro azul-marinho com vidro fosco (decisão em [docs/adr](docs/adr)).
+Visual "Doca": escuro azul-marinho, com profundidade por volume (decisão em [docs/adr](docs/adr)).
 
 - Cores (tokens em `frontend/src/styles.css`): fundo `#0A1122`, superfície `#121C33`, texto
   `#EEF3FF`, ação `#2F66D8`, links `#97B8FF`, laranja `#FF8440` (**só** repor), vermelho
   `#FF8A91` (esgotado e erro).
-- Painéis com `.panel`; gradiente só no fundo, nas colunas da prateleira e no cartão da frente
-  da pilha. Respeitar `prefers-reduced-transparency` e `prefers-reduced-motion`.
+- Fumaça atrás de toda a página (`src/three/smoke.ts`): simulação de fluido em WebGL 2, mexida
+  pelo ponteiro, pela rolagem e pelos objetos (`src/lib/air.ts`). Na landing é contínua e tem
+  pausa; no sistema assenta quando ninguém mexe. Sem WebGL 2, névoa parada em CSS.
+- Superfícies de vidro: `.panel`, `.glass` (barras) e `.sheet` (diálogos); campos em `.well`. A
+  tinta escura (`--tint`) garante 4,5:1 no texto: medir ao mudá-la. Respeitar
+  `prefers-reduced-transparency` e `prefers-reduced-motion`.
+- Cantos em duas medidas: `rounded-control` (8 px, tudo que se clica ou preenche) e
+  `rounded-surface` (14 px, painéis e barras). Sem botão em cápsula (`rounded-full`).
+- Objetos 3D com luz de estúdio e relevo calculado na placa de vídeo (`src/three/studio.ts`), sem
+  baixar textura.
+- Saldo e fluxo são caixas em 3D (`src/three/crates.ts`): a face da frente é a medida exata; só a
+  profundidade se move. Sem WebGL ou com movimento reduzido, as mesmas caixas em CSS (`.crate`).
+- Movimento: Three.js (objetos), cannon-es (física) e GSAP (rolagem e texto), sempre carregando o
+  3D sob demanda e parando quando nada se move ou está fora da tela. Interface em CSS, curta e só
+  `transform`, `opacity` e `clip-path`. Rolagem nunca é travada; movimento contínuo tem pausa.
+- Nada de motor em WASM: a política de conteúdo (CSP) fica sem `wasm-unsafe-eval`.
 - Archivo variável; condensada em títulos e saldos; algarismos tabulares em colunas.
-- Elementos marcantes: prateleira no painel, régua de saldo × mínimo, ficha de estoque e a
-  pilha de reposição na landing.
+- Elementos marcantes: prateleira no painel, régua de saldo × mínimo, ficha de estoque e, na
+  landing, os produtos que voam para a prateleira, a pilha de reposição e o monte de produtos do fim.
+- O painel abre pelo que precisa de reposição; o esgotado conta dentro desse número, nunca ao lado.
+- Peças únicas: `Segmented` (escolha entre poucas opções), `Stepper` (quantidade), `Filters` (no
+  celular recolhe e mostra quantos estão em uso), `MoveButton` e `ProductLink`. Link de texto com
+  `.hit` tem 44 px de toque.
+- No celular, a prateleira é uma fileira que corre de lado, dos mais críticos aos menos.
+- Auditoria por dia; só acessos repetidos em sequência se juntam, sempre com todos os horários.
 - No celular, barra inferior com 5 itens; Usuários e Auditoria ficam em Conta.
 - Sem rótulos em caixa alta ou animação decorativa.
 - Landing em `/` para quem não entrou; exemplos dela são identificados como ilustração.

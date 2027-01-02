@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 
 import { Button } from '../../components/Button'
 import { LoadError, Loading, Success } from '../../components/Feedback'
+import { Filters } from '../../components/Filters'
 import { Field, SelectField } from '../../components/Field'
 import { Page } from '../../components/Page'
 import { Pagination } from '../../components/Pagination'
 import { StockLabel, StockRuler } from '../../components/StockRuler'
 import { useDebounced } from '../../lib/useDebounced'
+import { MoveButton } from '../inventory/MoveButton'
 import { MovementDialog } from '../inventory/MovementDialog'
 import { useCategories, useProducts, type Product } from './api'
 import { CategoriesDialog } from './CategoriesDialog'
 import { ProductDialog } from './ProductDialog'
+import { ProductLink } from './ProductLink'
 
 const COLUMNS =
   'grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 ' +
-  'md:grid-cols-[minmax(0,1fr)_8rem_4rem_13rem]'
+  'md:grid-cols-[minmax(0,1fr)_7rem_4rem_10rem_7.5rem]'
 
 export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
   // Os filtros ficam na URL: voltar de um produto mantém a mesma lista.
@@ -78,7 +81,7 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
       }
     >
       <Success message={message} />
-      <div role="search" className="grid gap-3 sm:grid-cols-[1fr_14rem_10rem]">
+      <div role="search" className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3">
         <Field
           label="Buscar por nome ou SKU"
           type="search"
@@ -87,27 +90,35 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
         />
-        <SelectField
-          label="Categoria"
-          value={filters.category_id}
-          onChange={(event) => setFilter('categoria', event.target.value)}
+        <Filters
+          active={Number(Boolean(filters.category_id)) + Number(filters.status !== 'active')}
+          onClear={() =>
+            setParams(filters.search ? { busca: filters.search } : {}, { replace: true })
+          }
+          className="sm:grid-cols-[14rem_10rem]"
         >
-          <option value="">Todas</option>
-          {categories.data?.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="Situação"
-          value={filters.status}
-          onChange={(event) => setFilter('situacao', event.target.value)}
-        >
-          <option value="active">Ativos</option>
-          <option value="inactive">Desativados</option>
-          <option value="all">Todos</option>
-        </SelectField>
+          <SelectField
+            label="Categoria"
+            value={filters.category_id}
+            onChange={(event) => setFilter('categoria', event.target.value)}
+          >
+            <option value="">Todas</option>
+            {categories.data?.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Situação"
+            value={filters.status}
+            onChange={(event) => setFilter('situacao', event.target.value)}
+          >
+            <option value="active">Ativos</option>
+            <option value="inactive">Desativados</option>
+            <option value="all">Todos</option>
+          </SelectField>
+        </Filters>
       </div>
 
       {products.isPending && <Loading />}
@@ -142,12 +153,7 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
               {products.data.items.map((product) => (
                 <li key={product.id} className={`${COLUMNS} grid py-3`}>
                   <div className="min-w-0">
-                    <Link
-                      className="inline-block py-0.5 font-medium wrap-anywhere text-structure underline"
-                      to={`/produtos/${product.id}`}
-                    >
-                      {product.name}
-                    </Link>
+                    <ProductLink id={product.id} name={product.name} />
                     <p className="text-sm wrap-anywhere text-ink/75">
                       <span className="block md:hidden">{product.sku}</span>
                       {product.category_name}
@@ -159,23 +165,21 @@ export function ProductsPage({ isAdmin }: { isAdmin: boolean }) {
                     {product.current_stock}
                     <span className="sr-only"> em estoque</span>
                   </p>
-                  <div className="col-span-2 md:col-span-1">
+                  <div className="min-w-0">
                     <StockRuler current={product.current_stock} minimum={product.min_stock} />
-                    <div className="mt-1 flex items-center justify-between gap-2 text-sm">
+                    <p className="mt-2 text-sm">
                       <StockLabel current={product.current_stock} minimum={product.min_stock} />
-                      {product.is_active && (
-                        <Button
-                          variant="quiet"
-                          onClick={() => {
-                            setMessage('')
-                            setMoving(product)
-                          }}
-                        >
-                          Movimentar<span className="sr-only"> {product.name}</span>
-                        </Button>
-                      )}
-                    </div>
+                    </p>
                   </div>
+                  {product.is_active && (
+                    <MoveButton
+                      product={product.name}
+                      onClick={() => {
+                        setMessage('')
+                        setMoving(product)
+                      }}
+                    />
+                  )}
                 </li>
               ))}
             </ul>

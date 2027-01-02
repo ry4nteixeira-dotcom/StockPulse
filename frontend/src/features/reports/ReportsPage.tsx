@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { LoadError, Loading, Success } from '../../components/Feedback'
+import { Filters } from '../../components/Filters'
 import { Field, SelectField } from '../../components/Field'
 import { Page } from '../../components/Page'
 import { Pagination } from '../../components/Pagination'
 import { useAllProducts, type Product } from '../catalog/api'
+import { ProductLink } from '../catalog/ProductLink'
 import { MovementDialog } from '../inventory/MovementDialog'
 import { useLowStock, useSummary } from './api'
 import { LowStockList } from './LowStockList'
@@ -86,33 +88,39 @@ function PeriodSummary() {
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-[10rem_10rem_minmax(0,1fr)]">
-        <Field
-          label="De"
-          type="date"
-          required={false}
-          value={filters.date_from}
-          onChange={(event) => set('date_from', event.target.value)}
-        />
-        <Field
-          label="Até"
-          type="date"
-          required={false}
-          value={filters.date_to}
-          onChange={(event) => set('date_to', event.target.value)}
-        />
-        <SelectField
-          label="Produto"
-          value={filters.product_id}
-          onChange={(event) => set('product_id', event.target.value)}
+      <div>
+        <Filters
+          active={[filters.date_from, filters.date_to, filters.product_id].filter(Boolean).length}
+          onClear={() => setFilters({ date_from: '', date_to: '', product_id: '', page: 1 })}
+          className="sm:grid-cols-[10rem_10rem_minmax(0,1fr)]"
         >
-          <option value="">Todos</option>
-          {products.data?.map((product) => (
-            <option key={product.id} value={product.id}>
-              {product.name} ({product.sku})
-            </option>
-          ))}
-        </SelectField>
+          <Field
+            label="De"
+            type="date"
+            required={false}
+            value={filters.date_from}
+            onChange={(event) => set('date_from', event.target.value)}
+          />
+          <Field
+            label="Até"
+            type="date"
+            required={false}
+            value={filters.date_to}
+            onChange={(event) => set('date_to', event.target.value)}
+          />
+          <SelectField
+            label="Produto"
+            value={filters.product_id}
+            onChange={(event) => set('product_id', event.target.value)}
+          >
+            <option value="">Todos</option>
+            {products.data?.map((product) => (
+              <option key={product.id} value={product.id}>
+                {product.name} ({product.sku})
+              </option>
+            ))}
+          </SelectField>
+        </Filters>
       </div>
 
       {summary.isPending && <Loading />}
@@ -124,7 +132,7 @@ function PeriodSummary() {
       )}
       {summary.data && summary.data.total > 0 && (
         <>
-          <table className="panel w-full text-right tabular-nums">
+          <table className="panel w-full text-right tabular-nums [&_td]:align-baseline">
             <thead>
               <tr className="border-b-2 border-ink/25 text-sm">
                 <th className="px-3 py-2 text-left font-medium">Produto</th>
@@ -137,12 +145,7 @@ function PeriodSummary() {
               {summary.data.items.map((item) => (
                 <tr key={item.product_id}>
                   <td className="px-3 py-2 text-left">
-                    <Link
-                      className="inline-block py-1 text-structure underline wrap-anywhere"
-                      to={`/produtos/${item.product_id}`}
-                    >
-                      {item.name}
-                    </Link>
+                    <ProductLink id={item.product_id} name={item.name} />
                   </td>
                   <td className="px-2 py-2">{item.entries}</td>
                   <td className="px-2 py-2">{item.exits}</td>

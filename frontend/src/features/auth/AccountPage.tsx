@@ -7,7 +7,7 @@ import type { Me } from './session'
 
 export function AccountPage({ me }: { me: Me }) {
   return (
-    <Page title="Minha conta">
+    <Page title="Conta">
       <p className="wrap-anywhere">
         {me.user.name}, {me.user.email}
       </p>
