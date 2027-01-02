@@ -94,7 +94,7 @@ const PARTS: [ProductName, Float, Float][] = [
     { x: 0.93, y: 0.07, size: 0.05, depth: -4 },
     { x: 0.96, y: 0.84, size: 0.07, depth: -3 },
   ],
-  ['bolt', { x: 0.47, y: 0.96, size: 0.05, depth: -3 }, { x: 0.52, y: 0.8, size: 0.06, depth: -3 }],
+  ['bolt', { x: 0.47, y: 0.96, size: 0.05, depth: -3 }, { x: 0.16, y: 0.79, size: 0.06, depth: -3 }],
 ]
 
 const UPRIGHT = new Quaternion()
