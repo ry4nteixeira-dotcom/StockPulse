@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
@@ -7,7 +7,6 @@ import { Field } from '../../components/Field'
 import { Segmented } from '../../components/Segmented'
 import { Stepper } from '../../components/Stepper'
 import { formValues } from '../../lib/form'
-import { gsap, useGSAP } from '../../lib/gsap'
 import { ApiError, api } from '../../lib/http'
 import { prefersReducedMotion } from '../../lib/motion'
 import { requestKeys } from '../../lib/requestKeys'
@@ -49,13 +48,14 @@ export function MovementDialog({ product, isAdmin, onClose, onDone }: MovementDi
 
   // Recusa na hora: o campo treme uma vez, junto com o aviso escrito.
   const field = useRef<HTMLDivElement>(null)
-  useGSAP(
-    () => {
-      if (!short || prefersReducedMotion()) return
-      gsap.to(field.current, { keyframes: { x: [0, 9, -7, 5, -3, 0] }, duration: 0.38, ease: 'power1.out' })
-    },
-    { dependencies: [short], revertOnUpdate: true },
-  )
+  useEffect(() => {
+    if (!short || prefersReducedMotion()) return
+    const shake = field.current?.animate(
+      { translate: [0, 9, -7, 5, -3, 0].map((x) => `${x}px`) },
+      { duration: 380, easing: 'ease-out' },
+    )
+    return () => shake?.cancel()
+  }, [short])
 
   const done = (movement: Movement) =>
     onDone(

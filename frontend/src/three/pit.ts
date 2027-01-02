@@ -207,6 +207,14 @@ export function createPit(canvas: HTMLCanvasElement) {
     return undefined
   }
 
+  const middle = new Vector3()
+  /** Para o cursor basta a esfera de cada peça; o toque continua testando a forma exata. */
+  const hovers = () =>
+    pieces.some(
+      ({ object, body }) =>
+        ray.ray.distanceSqToPoint(middle.copy(object.position)) < (body.boundingRadius * 0.7) ** 2,
+    )
+
   let owed = 0
   function frame(dt: number) {
     clock += dt
@@ -274,7 +282,7 @@ export function createPit(canvas: HTMLCanvasElement) {
     },
     move(event: PointerEvent) {
       aim(event)
-      if (!held) return pick() !== undefined
+      if (!held) return event.pointerType === 'mouse' && hovers()
       const point = ray.ray.intersectPlane(held.plane, new Vector3())
       if (point) held.target.copy(point.add(held.offset))
       return true

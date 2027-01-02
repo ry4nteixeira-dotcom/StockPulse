@@ -41,7 +41,7 @@ export function useLandingMotion(page: RefObject<HTMLElement | null>) {
             trigger: '[data-statement]',
             start: 'top 82%',
             end: 'bottom 52%',
-            scrub: 0.5,
+            scrub: 0.3,
           },
         })
 
@@ -52,7 +52,7 @@ export function useLandingMotion(page: RefObject<HTMLElement | null>) {
           transformPerspective: 1400,
           transformOrigin: 'center bottom',
           ease: 'power2.out',
-          scrollTrigger: { trigger: '[data-demo]', start: 'top 80%', end: 'top 12%', scrub: 0.6 },
+          scrollTrigger: { trigger: '[data-demo]', start: 'top 80%', end: 'top 12%', scrub: 0.35 },
         })
 
         // As duas metades do título chegam de lados opostos.
@@ -61,12 +61,12 @@ export function useLandingMotion(page: RefObject<HTMLElement | null>) {
             xPercent: Number(line.dataset.slide) * 45,
             opacity: 0,
             ease: 'power2.out',
-            scrollTrigger: { trigger: line, start: 'top 98%', end: 'top 45%', scrub: 0.5 },
+            scrollTrigger: { trigger: line, start: 'top 98%', end: 'top 45%', scrub: 0.3 },
           })
         }
 
         const sheets = gsap.timeline({
-          scrollTrigger: { trigger: '[data-sheets]', start: 'top 95%', end: 'top 22%', scrub: 0.7 },
+          scrollTrigger: { trigger: '[data-sheets]', start: 'top 95%', end: 'top 22%', scrub: 0.35 },
         })
         sheets.from('[data-sheet]', {
           rotationX: 48,
@@ -111,20 +111,27 @@ export function useLandingMotion(page: RefObject<HTMLElement | null>) {
 
         gsap.from('[data-close]', {
           scale: 0.86,
-          borderRadius: 90,
           ease: 'none',
           scrollTrigger: {
             trigger: '[data-close]',
             start: 'top bottom',
             end: 'top 35%',
-            scrub: 0.5,
+            scrub: 0.3,
           },
         })
 
         // As seções mudam de altura quando os dados públicos chegam.
-        const sizes = new ResizeObserver(() => ScrollTrigger.refresh())
+        // Espera assentar: uma pergunta abrindo muda a altura a cada quadro, e remedir tudo trava.
+        let timer = 0
+        const sizes = new ResizeObserver(() => {
+          clearTimeout(timer)
+          timer = window.setTimeout(() => ScrollTrigger.refresh(), 200)
+        })
         sizes.observe(page.current!)
-        return () => sizes.disconnect()
+        return () => {
+          clearTimeout(timer)
+          sizes.disconnect()
+        }
       })
     },
     { scope: page },

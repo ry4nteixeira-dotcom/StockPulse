@@ -21,7 +21,7 @@ export function Smoke() {
     if (!element) return
     let made: Engine
     try {
-      made = createSmoke(element, prefersReducedMotion())
+      made = createSmoke(element, prefersReducedMotion(), () => setMissing(true))
     } catch {
       setMissing(true)
       return

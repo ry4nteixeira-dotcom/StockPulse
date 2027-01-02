@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import type { components } from '../../lib/api-schema'
 import { api } from '../../lib/http'
@@ -22,13 +28,14 @@ export interface MovementFilters {
   page: number
 }
 
-export function useMovements(filters: MovementFilters) {
-  return useQuery({
+export const movementsQuery = (filters: MovementFilters) =>
+  queryOptions({
     queryKey: ['movements', filters],
     queryFn: () => api<Movements>(`/movements${toQuery({ ...filters })}`),
-    placeholderData: keepPreviousData,
   })
-}
+
+export const useMovements = (filters: MovementFilters) =>
+  useQuery({ ...movementsQuery(filters), placeholderData: keepPreviousData })
 
 export interface MovementRequest {
   type: MovementType

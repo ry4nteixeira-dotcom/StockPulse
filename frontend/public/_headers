@@ -6,3 +6,8 @@
   X-Frame-Options: DENY
   Referrer-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Estes têm um resumo do conteúdo no nome: mudou o arquivo, mudou o endereço.
+# Um dia, e não um ano: se algo errado ficar guardado durante uma publicação, se corrige sozinho.
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000

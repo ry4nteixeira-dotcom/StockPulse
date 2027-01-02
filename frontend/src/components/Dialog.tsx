@@ -55,7 +55,7 @@ export function Dialog(props: DialogProps) {
         event.preventDefault()
         leave()
       }}
-      className={`w-full max-w-md sheet p-6 text-ink backdrop:bg-[rgb(3_7_18/0.55)] backdrop:backdrop-blur-[3px] ${
+      className={`w-full max-w-md sheet p-6 text-ink backdrop:bg-[rgb(3_7_18/0.68)] ${
         props.side ? 'side my-0 mr-0 ml-auto h-dvh max-h-none overscroll-contain sm:rounded-l-surface' : 'm-auto rounded-surface'
       }`}
     >

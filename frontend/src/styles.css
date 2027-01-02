@@ -100,7 +100,6 @@ p {
           rgb(200 218 255 / 0.36)
         )
         border-box;
-    backdrop-filter: blur(var(--frost)) saturate(170%);
     box-shadow:
       inset 0 1px 0 rgb(232 241 255 / 0.26),
       inset 0 -14px 28px -18px rgb(150 185 255 / 0.22),
@@ -108,21 +107,29 @@ p {
       0 2px 8px rgb(1 4 14 / 0.35);
   }
 
+  /*
+   * Só o que passa por cima de outro conteúdo desfoca. Atrás de um painel existe apenas a fumaça,
+   * que já é macia: desfocá-la de novo a cada quadro não aparece e é o que mais pesa.
+   */
+  .glass,
+  .sheet {
+    backdrop-filter: blur(var(--frost)) saturate(160%);
+  }
+
   .panel {
     --tint: rgb(14 24 49 / 0.64);
-    --frost: 22px;
     border-radius: var(--radius-surface);
   }
 
-  /* Barras passam por cima de texto: desfoque maior e fundo um pouco mais fechado. */
+  /* Barras passam por cima de texto: desfoque e fundo mais fechado. */
   .glass {
-    --tint: rgb(15 26 53 / 0.68);
-    --frost: 28px;
+    --tint: rgb(15 26 53 / 0.8);
+    --frost: 14px;
   }
 
   .sheet {
-    --tint: rgb(14 23 46 / 0.72);
-    --frost: 36px;
+    --tint: rgb(14 23 46 / 0.88);
+    --frost: 16px;
   }
 
   /* Botão cheio: a quina de cima pega luz e a de baixo faz sombra, como a tampa de uma caixa. */
@@ -181,7 +188,6 @@ p {
     background:
       linear-gradient(118deg, rgb(222 234 255 / 0.13), transparent 30%),
       linear-gradient(rgb(6 12 28 / 0.68), rgb(14 24 52 / 0.44));
-    backdrop-filter: blur(12px) saturate(160%);
     box-shadow:
       inset 0 1px 0 rgb(232 241 255 / 0.22),
       inset 0 16px 26px -14px rgb(0 0 0 / 0.7);

@@ -75,6 +75,18 @@ function stretch(geometry: BufferGeometry, width: number, height: number, depth:
   points.needsUpdate = true
 }
 
+const crateMaterial = (color: Color | string, size: Vector2) =>
+  texture(
+    new MeshPhysicalMaterial({
+      color,
+      roughness: 0.46,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.3,
+    }),
+    'tote',
+    size,
+  )
+
 /**
  * Caixas em projeção oblíqua: a face da frente fica sem perspectiva, então a altura dela é a
  * medida exata em pixels. Só a profundidade se inclina, conforme o ponteiro.
@@ -89,13 +101,19 @@ export function createCrates(canvas: HTMLCanvasElement, options: CrateOptions) {
 
   const sun = new DirectionalLight('#ffffff', 2.3)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  const detail = matchMedia('(pointer: coarse)').matches ? 1024 : 2048
+  sun.shadow.mapSize.set(detail, detail)
   sun.shadow.radius = 4
   sun.shadow.normalBias = 0.6
   scene.add(sun, sun.target)
   const wall = new Mesh(new PlaneGeometry(1, 1), new ShadowMaterial({ opacity: 0.42 }))
   wall.receiveShadow = true
   scene.add(wall)
+  // Compila o material das caixas antes de elas chegarem, para a queda não engasgar.
+  const sample = new Mesh(MOLD.clone(), crateMaterial('#ffffff', new Vector2(1, 1)))
+  sample.castShadow = sample.receiveShadow = true
+  sample.visible = false
+  scene.add(sample)
   const wood = new MeshStandardMaterial({ color: '#33486f', roughness: 0.8 })
   const chalk = new MeshBasicMaterial({ color: '#eef3ff', toneMapped: false })
   const slab = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
@@ -179,16 +197,7 @@ export function createCrates(canvas: HTMLCanvasElement, options: CrateOptions) {
     )
     const mesh = new Mesh(
       MOLD.clone(),
-      texture(
-        new MeshPhysicalMaterial({
-          color,
-          roughness: 0.46,
-          clearcoat: 0.35,
-          clearcoatRoughness: 0.3,
-        }),
-        'tote',
-        totem,
-      ),
+      crateMaterial(color, totem),
     )
     mesh.castShadow = mesh.receiveShadow = true
     mesh.frustumCulled = false

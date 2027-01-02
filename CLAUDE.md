@@ -143,13 +143,17 @@ Visual "Doca": escuro azul-marinho, com profundidade por volume (decisão em [do
 - Fumaça atrás de toda a página (`src/three/smoke.ts`): simulação de fluido em WebGL 2, mexida
   pelo ponteiro, pela rolagem e pelos objetos (`src/lib/air.ts`). Na landing é contínua e tem
   pausa; no sistema assenta quando ninguém mexe. Sem WebGL 2 ou sem placa de vídeo (`src/lib/graphics.ts`), névoa parada em CSS.
-- Superfícies de vidro: `.panel`, `.glass` (barras) e `.sheet` (diálogos); campos em `.well`. A
+- Superfícies de vidro: `.panel`, `.glass` (barras) e `.sheet` (diálogos); campos em `.well`. Só
+  barras e diálogos desfocam o fundo: refazer o desfoque sobre a fumaça a cada quadro trava a página. A
   tinta escura (`--tint`) garante 4,5:1 no texto: medir ao mudá-la. Respeitar
   `prefers-reduced-transparency` e `prefers-reduced-motion`.
 - Cantos em duas medidas: `rounded-control` (8 px, tudo que se clica ou preenche) e
   `rounded-surface` (14 px, painéis e barras). Sem botão em cápsula (`rounded-full`).
 - Objetos 3D com luz de estúdio e relevo calculado na placa de vídeo (`src/three/studio.ts`), sem
   baixar textura.
+- Fluidez antes de nitidez: a fumaça roda a 30 quadros por segundo e, se os quadros atrasam,
+  `src/lib/pace.ts` reduz a resolução do 3D. Visitante vê a landing sem esperar a API
+  (`src/app/entry.ts`), e as telas da barra buscam os dados antes do clique (`src/app/prefetch.ts`).
 - Saldo e fluxo são caixas em 3D (`src/three/crates.ts`): a face da frente é a medida exata; só a
   profundidade se move. Sem WebGL, sem placa de vídeo ou com movimento reduzido, as mesmas caixas em CSS (`.crate`).
 - Movimento: Three.js (objetos), cannon-es (física) e GSAP (rolagem e texto), sempre carregando o

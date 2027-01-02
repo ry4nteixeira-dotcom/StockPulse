@@ -1,7 +1,7 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
 
-import { ME, endSession } from './session'
+import { ME, type Me, endSession, startSession } from './session'
 
 describe('endSession', () => {
   it('tells the screen that is watching the session that it ended', () => {
@@ -23,5 +23,26 @@ describe('endSession', () => {
     endSession(client)
 
     expect(client.getQueryData(['products'])).toBeUndefined()
+  })
+})
+
+describe('startSession', () => {
+  it('is not undone by an older answer that arrives late', async () => {
+    const client = new QueryClient()
+    let answer = (_: Me | null) => {}
+    const first = client
+      .fetchQuery({
+        queryKey: ME,
+        queryFn: () => new Promise<Me | null>((resolve) => (answer = resolve)),
+        retry: false,
+      })
+      .catch(() => {})
+    const me = { user: { id: '1' } } as Me
+
+    await startSession(client, me)
+    answer(null)
+    await first
+
+    expect(client.getQueryData(ME)).toEqual(me)
   })
 })
